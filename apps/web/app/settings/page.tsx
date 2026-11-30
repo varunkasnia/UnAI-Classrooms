@@ -74,6 +74,7 @@ export default function Page() {
         <a
           className="button outline-btn lower-action"
           href="/api/v1/profile/export/"
+          download
         >
           Download my data
         </a>

@@ -5,15 +5,21 @@ const config: NextConfig = {
   agentRules: false,
   devIndicators: false,
   experimental: { useTypeScriptCli: false },
-  skipTrailingSlashRedirect: !!process.env.DEV_API_ORIGIN,
+  skipTrailingSlashRedirect: !!(
+    process.env.DEV_API_ORIGIN || process.env.PRACTICX_API_ORIGIN
+  ),
   async rewrites() {
     if (!process.env.DEV_API_ORIGIN) return [];
-    return [
-      {
-        source: "/api/v1/:path*",
-        destination: process.env.DEV_API_ORIGIN + "/api/v1/:path*/",
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: "/api/v1/:path*",
+          destination: process.env.DEV_API_ORIGIN + "/api/v1/:path*/",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 export default config;

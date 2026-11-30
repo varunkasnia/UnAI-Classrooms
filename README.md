@@ -69,3 +69,7 @@ docker compose config --quiet
 For an isolated browser run with its own disposable SQLite database and local services, run `PRACTICX_PYTHON=.venv/bin/python ./scripts/e2e.sh` after installing Chromium with Playwright. To test already-running development services, use a disposable database and create a founder with `.venv/bin/python apps/api/manage.py create_founder <username>`. With Chromium installed, set `PRACTICX_TEST_FOUNDER` and `PRACTICX_TEST_FOUNDER_PASSWORD` securely in your shell, then run `npm exec -w @practicx/web -- playwright test`. Set `PRACTICX_CHROME` to use a system Chrome executable. The public browser test runs without a founder.
 
 See [architecture](docs/architecture.md), [security](docs/security.md), [deployment](docs/deployment.md), [OpenAPI](docs/openapi.yaml), and [verification status](docs/progress.md).
+
+## Render and Vercel
+
+The [deployment handoff](docs/deployment-render-vercel.md) and [PDF guide](docs/deployment%20to%20render%20and%20vercel.pdf) cover provider setup, CI/CD configuration, and optional QA account provisioning. GitHub Actions runs checks on pull requests and pushes to main. Hosted deployment runs only when explicitly selected in a main-branch workflow dispatch or enabled by the repository variable.

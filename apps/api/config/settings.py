@@ -1,9 +1,16 @@
 import os
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 ROOT = BASE_DIR.parents[1]
 PRODUCTION = os.environ.get("PRACTICX_ENV") == "production"
+HOSTED = os.environ.get("PRACTICX_HOSTED") == "1"
+HOSTED_PROXY_SECRET = os.environ.get("PRACTICX_PROXY_SECRET", "")
+if HOSTED and (not PRODUCTION or len(HOSTED_PROXY_SECRET) < 32):
+    raise RuntimeError(
+        "Hosted mode requires production settings and a strong private proxy secret."
+    )
 DEBUG = not PRODUCTION and os.environ.get("DJANGO_DEBUG") == "1"
 SECRET_KEY = (
     os.environ["DJANGO_SECRET_KEY"]
@@ -19,6 +26,8 @@ if PRODUCTION and (
 ALLOWED_HOSTS = os.environ.get(
     "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,api,testserver"
 ).split(",")
+if HOSTED and os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 CSRF_TRUSTED_ORIGINS = [
     value
     for value in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
@@ -36,6 +45,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.hosted_proxy.HostedProxyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -61,7 +71,28 @@ if os.environ.get("POSTGRES_HOST"):
         "CONN_MAX_AGE": 30,
         "CONN_HEALTH_CHECKS": True,
     }
-if PRODUCTION and not os.environ.get("POSTGRES_HOST"):
+if HOSTED:
+    database_url = urlsplit(os.environ.get("DATABASE_URL", ""))
+    if database_url.scheme not in {"postgres", "postgresql"} or not all(
+        (
+            database_url.hostname,
+            database_url.username,
+            database_url.password,
+            database_url.path.strip("/"),
+        )
+    ):
+        raise RuntimeError("Configure the Render internal PostgreSQL connection URL.")
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "HOST": database_url.hostname,
+        "PORT": database_url.port or 5432,
+        "NAME": unquote(database_url.path.lstrip("/")),
+        "USER": unquote(database_url.username),
+        "PASSWORD": unquote(database_url.password),
+        "CONN_MAX_AGE": 30,
+        "CONN_HEALTH_CHECKS": True,
+    }
+if PRODUCTION and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
     raise RuntimeError("PostgreSQL is required in production mode.")
 AUTH_USER_MODEL = "core.User"
 AUTH_PASSWORD_VALIDATORS = [
@@ -83,6 +114,7 @@ SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PRODUCTION
 SESSION_COOKIE_HTTPONLY = CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Lax"
 SECURE_SSL_REDIRECT = PRODUCTION
+SECURE_REDIRECT_EXEMPT = [r"^(health|ready)/$"] if HOSTED else []
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_HSTS_SECONDS = 31536000 if PRODUCTION else 0
 SECURE_REFERRER_POLICY = "same-origin"

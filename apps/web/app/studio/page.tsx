@@ -520,7 +520,11 @@ function Organization({ role }: { role: Role }) {
       )}
       <h3>Roster</h3>
       {dean && (
-        <a className="text-link" href="/api/v1/organization/roster-export/">
+        <a
+          className="text-link"
+          href="/api/v1/organization/roster-export/"
+          download
+        >
           Export institution roster
         </a>
       )}
@@ -635,7 +639,7 @@ function RosterImport({ cohorts }: { cohorts: Org["cohorts"] }) {
   return (
     <>
       <h3>Import students</h3>
-      <a href="/api/v1/imports/template/" className="text-link">
+      <a href="/api/v1/imports/template/" download className="text-link">
         Download CSV template
       </a>
       <MutationForm
@@ -785,6 +789,7 @@ function Outcomes() {
           <a
             className="button outline-btn lower-action"
             href="/api/v1/analytics/export/"
+            download
           >
             Export outcome report
           </a>

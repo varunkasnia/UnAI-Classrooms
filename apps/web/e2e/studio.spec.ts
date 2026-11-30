@@ -244,9 +244,14 @@ test("founder, dean, teacher and student complete the studio journey", async ({
   await student.getByRole("button", { name: "Reset", exact: true }).click();
   await student.getByRole("button", { name: "Run", exact: true }).click();
   await student.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(
+    student.getByRole("button", { name: "Run", exact: true }),
+  ).toBeEnabled();
   const clock = student.locator(".lab-stats>div").first().locator("strong");
   const paused = await clock.innerText();
-  await expect.poll(() => clock.innerText(), { timeout: 1000 }).toBe(paused);
+  // Sample after a short observation interval once the worker has confirmed pause.
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  await expect(clock).toHaveText(paused);
   await student.getByRole("button", { name: "Reset", exact: true }).click();
   await student.getByLabel("Simulation speed").selectOption("4");
   await student.getByRole("button", { name: "Run", exact: true }).click();

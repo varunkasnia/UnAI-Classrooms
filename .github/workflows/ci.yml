@@ -1,5 +1,14 @@
-name: PracticX checks
-on: [push, pull_request]
+name: PracticX CI and deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy checked main to Render and Vercel
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -43,5 +52,77 @@ jobs:
         working-directory: apps/api
       - run: npm run build
       - run: docker compose config --quiet
+      - run: docker build -f infra/api.Dockerfile -t practicx-api-ci .
+      - run: docker run --rm --entrypoint node practicx-api-ci --version
       - run: npm exec -w @practicx/web -- playwright install --with-deps chromium
       - run: ./scripts/e2e.sh
+      - run: PRACTICX_BROWSER_MODE=production PRACTICX_HOSTED_E2E=1 ./scripts/e2e.sh
+
+  deploy:
+    name: Deploy Render and Vercel
+    needs: checks
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && vars.ENABLE_HOSTED_CD == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy))
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    concurrency:
+      group: practicx-hosted
+      cancel-in-progress: false
+    env:
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_APP_ORIGIN: ${{ vars.VERCEL_APP_ORIGIN }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Verify release configuration
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          : "${RENDER_SERVICE_ID:?Missing Render service ID}" "${RENDER_API_KEY:?Missing Render API key}"
+          : "${VERCEL_ORG_ID:?Missing Vercel organization ID}" "${VERCEL_PROJECT_ID:?Missing Vercel project ID}"
+          : "${VERCEL_APP_ORIGIN:?Missing Vercel app origin}" "${VERCEL_TOKEN:?Missing Vercel token}"
+          [[ "$VERCEL_APP_ORIGIN" =~ ^https://[a-zA-Z0-9.-]+/?$ ]]
+          npm install --global vercel@68.0.0
+      - name: Build production frontend
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+      - name: Deploy exact checked commit to Render
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: |
+          latest="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "main has moved. Run the checks for the current commit." >&2
+            exit 1
+          fi
+          ./scripts/deploy-render.sh
+      - name: Stage frontend and smoke test
+        id: frontend
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          deployment="$(vercel deploy --prebuilt --prod --skip-domain --yes --token="$VERCEL_TOKEN")"
+          [[ "$deployment" =~ ^https://[a-zA-Z0-9.-]+\.vercel\.app/?$ ]]
+          ./scripts/smoke-hosted.sh "$deployment"
+          printf 'url=%s\n' "$deployment" >> "$GITHUB_OUTPUT"
+      - name: Promote and check production domain
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          DEPLOYMENT_URL: ${{ steps.frontend.outputs.url }}
+        run: |
+          vercel promote "$DEPLOYMENT_URL" --yes --token="$VERCEL_TOKEN"
+          ./scripts/smoke-hosted.sh "$VERCEL_APP_ORIGIN"

@@ -405,3 +405,56 @@ class StudioTests(TestCase):
         self.assertEqual(verify.status_code, 200, verify.data)
         self.assertEqual(client.get(path("organization/")).status_code, 200)
         self.assertTrue(client.get(path("session/")).data["user"]["mfa"])
+
+
+class HostedProxyTests(TestCase):
+    @override_settings(HOSTED=True, HOSTED_PROXY_SECRET="defensive-proxy-test")
+    def test_direct_api_requests_require_proxy_and_health_stays_available(self):
+        client = APIClient()
+        self.assertEqual(client.get("/ready/").status_code, 200)
+        self.assertEqual(client.get(path("catalog/")).status_code, 403)
+        self.assertEqual(
+            client.get(
+                path("catalog/"), HTTP_X_PRACTICX_PROXY_SECRET="wrong"
+            ).status_code,
+            403,
+        )
+        response = client.get(
+            path("session/"), HTTP_X_PRACTICX_PROXY_SECRET="defensive-proxy-test"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Cache-Control"], "private, no-store")
+        self.assertIn("csrftoken", response.cookies)
+
+    def test_qa_staging_bootstrap_preserves_existing_records(self):
+        from unittest.mock import patch
+        from django.core.management.base import CommandError
+        from .catalog import install_catalog
+
+        install_catalog()
+        passwords = [f"Independent-test-secret!8{index}" for index in range(4)]
+        with patch(
+            "core.management.commands.bootstrap_qa.sys.stdin.isatty", return_value=True
+        ), patch(
+            "core.management.commands.bootstrap_qa.getpass", side_effect=passwords
+        ):
+            out = io.StringIO()
+            call_command("bootstrap_qa", staging=True, stdout=out)
+            self.assertFalse(any(password in out.getvalue() for password in passwords))
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_qa", staging=True, stdout=out)
+        records = [
+            User.objects.get(username=name)
+            for name in [
+                "qa-founder",
+                "practicx-qa:qa-dean",
+                "practicx-qa:qa-teacher",
+                "practicx-qa:qa-student",
+            ]
+        ]
+        for user, password in zip(records, passwords):
+            self.assertTrue(user.check_password(password))
+        self.assertTrue(records[0].platform_admin)
+        enrollment = Enrollment.objects.get(student__user=records[3])
+        self.assertEqual(enrollment.version.chapters.count(), 15)
+        self.assertEqual(enrollment.version.chapters.filter(active=True).count(), 1)

@@ -24,7 +24,22 @@ export PRACTICX_TEST_FOUNDER="playwright-founder"
 export PRACTICX_TEST_FOUNDER_PASSWORD
 PRACTICX_TEST_FOUNDER_PASSWORD="$("$studio_python" -c 'from secrets import token_urlsafe; print(token_urlsafe(24)+"A7!")')"
 export DJANGO_CSRF_TRUSTED_ORIGINS="$PRACTICX_TEST_URL"
-export DEV_API_ORIGIN="http://127.0.0.1:$studio_api_port"
+if [[ "${PRACTICX_HOSTED_E2E:-0}" == "1" ]]; then
+  unset DEV_API_ORIGIN
+  export PRACTICX_API_ORIGIN="http://127.0.0.1:$studio_api_port"
+  export PRACTICX_PROXY_SECRET
+  PRACTICX_PROXY_SECRET="$("$studio_python" -c 'from secrets import token_hex; print(token_hex(32))')"
+  cat >"$studio_tmp/hosted_test_settings.py" <<'SETTINGS'
+from config.settings import *
+HOSTED = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SETTINGS
+  export PYTHONPATH="$studio_tmp${PYTHONPATH:+:$PYTHONPATH}"
+  export DJANGO_SETTINGS_MODULE=hosted_test_settings
+else
+  export DEV_API_ORIGIN="http://127.0.0.1:$studio_api_port"
+fi
 if [[ "$studio_web_mode" == "production" ]]; then
   npm run build
   studio_web_mode=start
@@ -49,4 +64,9 @@ for i in {1..35}; do
   fi
   sleep 1
 done
+if [[ "${PRACTICX_HOSTED_E2E:-0}" == "1" ]]; then
+  [[ "$(curl -sS -o /dev/null -w '%{http_code}' "$PRACTICX_API_ORIGIN/api/v1/session/")" == "403" ]]
+  curl -fsS -D - -o /dev/null "$PRACTICX_TEST_URL/api/v1/session/" |
+    awk 'tolower($0) ~ /^set-cookie: csrftoken=.*; httponly.*; secure/ {passed=1} END {exit !passed}'
+fi
 npm exec -w @practicx/web -- playwright test --workers=1 "$@"
