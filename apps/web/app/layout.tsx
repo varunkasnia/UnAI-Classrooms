@@ -10,11 +10,14 @@ import { Shell } from "./components/shell";
 
 export const metadata: Metadata = {
   title: {
-    default: "PracticX | Robotics Engineering Studio",
-    template: "%s | PracticX",
+    default: "BOSOQ | Robotics Engineering Studio",
+    template: "%s | BOSOQ",
   },
   description:
-    "University robotics theory, commissioning and assessment in one engineering studio.",
+    "Hands-on robotics theory, virtual commissioning and verified engineering labs in your browser.",
+  icons: {
+    icon: "/bosoq-logo.svg",
+  },
 };
 export default function Layout({ children }: { children: ReactNode }) {
   return (
