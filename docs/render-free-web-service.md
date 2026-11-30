@@ -37,7 +37,7 @@ In Render, choose **New → Web Service → Git Provider** and select `varunkasn
 Under **Advanced → Docker Command**, paste this single line:
 
 ```sh
-/bin/sh -ec 'python manage.py prepare_render_demo && exec gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-10000}" --workers 1 --threads 2 --timeout 20 --error-logfile -'
+python manage.py run_render_demo
 ```
 
 Add these environment variables in Render:

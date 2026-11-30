@@ -56,3 +56,7 @@ Verified the Next.js production build with both Chromium scenarios through the s
 ## Manual Render Free demo
 
 Added a Free Docker Web Service guide and a startup command that applies migrations, loads the catalogue and optionally creates the first platform founder from a Django password hash. The hash-generation command validates a password entered twice in hidden prompts and leaves the local database untouched. Existing founders keep their passwords. All 11 Django tests passed on SQLite. Temporary PostgreSQL with hosted settings verified a fresh startup, restart without bootstrap variables, 15 catalogue entries, readiness, direct API denial, founder sign-in and the staff MFA gate. The migration dry run and Compose configuration check passed. Hosted provisioning and the Docker image build were not run.
+
+## Render Free startup command correction
+
+The Render log for commit `650e68b` shows the image build succeeded. The instance exited with status 127 because its Docker Command treated the quoted chain as a single command name. Replaced the dashboard instruction with `python manage.py run_render_demo`. The launcher applies the existing preparation logic and starts Gunicorn directly on Render's `PORT`. Verified the exact launcher against fresh PostgreSQL with hosted settings. Gunicorn served readiness on the specified port, seeded all 15 chapters, and retained the API proxy guard. All 11 Django tests and the migration dry run passed. The corrected command has yet to be redeployed on Render.
