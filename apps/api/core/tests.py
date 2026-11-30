@@ -417,7 +417,43 @@ class StudioTests(TestCase):
             path("mfa/"), {"password": password}, format="json"
         )
         self.assertEqual(already_enabled.status_code, 400)
-        self.assertTrue(TOTPDevice.objects.filter(pk=device.pk, confirmed=True).exists())
+        self.assertTrue(
+            TOTPDevice.objects.filter(pk=device.pk, confirmed=True).exists()
+        )
+
+    @override_settings(MFA_DISABLED=True, LOGIN_MFA_REQUIRED=True)
+    def test_password_only_mode_ignores_confirmed_mfa_and_prevents_setup(self):
+        founder = User.objects.get(username="founder")
+        password = "Demo-password-only!396"
+        founder.set_password(password)
+        founder.save(update_fields=["password"])
+        device = TOTPDevice.objects.create(user=founder, confirmed=True)
+        client = APIClient()
+        self.assertFalse(client.get(path("session/")).data["mfa_available"])
+        denied = client.post(
+            path("session/"), {"name": "founder", "password": "wrong"}, format="json"
+        )
+        self.assertEqual(denied.status_code, 403)
+        login = client.post(
+            path("session/"), {"name": "founder", "password": password}, format="json"
+        )
+        self.assertEqual(login.status_code, 200)
+        self.assertFalse(login.data["mfa_available"])
+        self.assertFalse(login.data["user"]["mfa"])
+        self.assertEqual(client.get(path("institutions/")).status_code, 200)
+        self.assertEqual(
+            client.get(path("mfa/")).data,
+            {"required": False, "enabled": False, "verified": False},
+        )
+        self.assertEqual(
+            client.post(
+                path("mfa/"), {"password": password}, format="json"
+            ).status_code,
+            403,
+        )
+        self.assertTrue(
+            TOTPDevice.objects.filter(pk=device.pk, confirmed=True).exists()
+        )
 
 
 class HostedProxyTests(TestCase):

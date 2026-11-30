@@ -1527,12 +1527,15 @@ components:
       properties:
         csrf:
           type: string
+        mfa_available:
+          type: boolean
         user:
           allOf:
           - $ref: '#/components/schemas/Identity'
           nullable: true
       required:
       - csrf
+      - mfa_available
       - user
     StatusEnum:
       enum:

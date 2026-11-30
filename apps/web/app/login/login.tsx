@@ -1,13 +1,13 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { api, type User } from "../api";
+import { api, session, type Session, type User } from "../api";
 import { Button, Card } from "../components/ui";
 
 const schema = z.object({
@@ -20,6 +20,8 @@ export function Login() {
   const router = useRouter(),
     query = useSearchParams(),
     cache = useQueryClient();
+  const auth = useQuery({ queryKey: ["session"], queryFn: session });
+  const mfaAvailable = auth.data?.mfa_available !== false;
   const [error, setError] = useState("");
   const {
     register,
@@ -37,11 +39,10 @@ export function Login() {
   const submit = handleSubmit(async ({ otp, ...data }) => {
     setError("");
     try {
-      const result = await api<{ user: User; csrf: string }>(
-        "session/",
-        "POST",
-        { ...data, ...(otp ? { otp } : {}) },
-      );
+      const result = await api<Session & { user: User }>("session/", "POST", {
+        ...data,
+        ...(otp && mfaAvailable ? { otp } : {}),
+      });
       cache.clear();
       cache.setQueryData(["session"], result);
       const next = query.get("next");
@@ -88,16 +89,18 @@ export function Login() {
           />
           {errors.password?.message}
         </label>
-        <label>
-          Authenticator code, if enabled
-          <input
-            {...register("otp")}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
-          />
-        </label>
+        {mfaAvailable && (
+          <label>
+            Authenticator code, if enabled
+            <input
+              {...register("otp")}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+            />
+          </label>
+        )}
         {error && (
           <div role="alert" className="error">
             {error}

@@ -77,6 +77,23 @@ test("founder, dean, teacher and student complete the studio journey", async ({
     process.env.PRACTICX_TEST_FOUNDER || "founder",
     password!,
   );
+  if (process.env.PRACTICX_MFA_DISABLED === "1") {
+    await founder.goto("/settings");
+    await expect(
+      founder.getByRole("heading", { name: "Your account" }),
+    ).toBeVisible();
+    await expect(
+      founder.getByRole("heading", { name: "Multi-factor authentication" }),
+    ).toHaveCount(0);
+    await founder.goto("/login");
+    await expect(
+      founder.getByRole("heading", { name: "Sign in to PracticX" }),
+    ).toBeVisible();
+    await expect(
+      founder.getByLabel("Authenticator code, if enabled"),
+    ).toHaveCount(0);
+    await founder.goto("/studio");
+  }
   await founder.getByLabel("Institution name").fill("Browser Robotics College");
   await founder.getByLabel("Institution slug").fill(slug);
   await founder.getByLabel("Dean name").fill("Browser Dean");

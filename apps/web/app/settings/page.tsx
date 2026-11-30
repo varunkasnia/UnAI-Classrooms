@@ -124,7 +124,7 @@ export default function Page() {
           </label>
         </MutationForm>
       </section>
-      {user.role !== "student" && (
+      {user.role !== "student" && auth.data?.mfa_available !== false && (
         <section className="panel screen-section">
           <h2>Multi-factor authentication</h2>
           {user.mfa ? (

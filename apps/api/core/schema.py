@@ -15,6 +15,7 @@ class Identity(serializers.Serializer):
 
 class SessionResponse(serializers.Serializer):
     csrf = serializers.CharField()
+    mfa_available = serializers.BooleanField()
     user = Identity(allow_null=True)
 
 

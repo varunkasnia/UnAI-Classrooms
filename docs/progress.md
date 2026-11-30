@@ -64,3 +64,7 @@ The Render log for commit `650e68b` shows the image build succeeded. The instanc
 ## Safe restart of authenticator setup
 
 Requesting a setup URI again with the correct password now replaces the pending authenticator secret and leaves confirmed devices intact. Verification requires a pending setup. The Django suite passed all 11 tests, including password confirmation, pending secret replacement, successful verification of the replacement, and protection of a confirmed device. Hosted deployment of this change remains pending.
+
+## Password-only demo setting
+
+Setting `PRACTICX_MFA_DISABLED=1` on the backend allows password-only sign-in even for accounts with confirmed authenticator devices. It hides MFA setup and sign-in inputs on the updated frontend and blocks MFA enrollment while disabled. The default staff MFA policy remains in effect unless the setting is present. All 12 Django tests, the migration dry run, lint and typecheck passed. Both hosted-style Chromium scenarios passed with the setting enabled, including founder dashboard access and checking that the authenticator inputs are absent. This change has yet to be deployed to the hosted demo.

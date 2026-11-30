@@ -43,7 +43,7 @@ def identity(user):
         "institution": member.institution.name if member else None,
         "slug": member.institution.slug if member else "",
         "preferences": user.preferences,
-        "mfa": bool(list(devices_for_user(user))),
+        "mfa": not settings.MFA_DISABLED and bool(list(devices_for_user(user))),
     }
 
 
@@ -99,6 +99,7 @@ def session(request):
         return Response(
             {
                 "csrf": get_token(request),
+                "mfa_available": not settings.MFA_DISABLED,
                 "user": (
                     identity(request.user) if request.user.is_authenticated else None
                 ),
@@ -119,7 +120,7 @@ def session(request):
     if not slug and not user.platform_admin:
         raise AuthenticationFailed("Sign-in details could not be verified.")
     device = None
-    if privileged(user) and list(devices_for_user(user)):
+    if not settings.MFA_DISABLED and privileged(user) and list(devices_for_user(user)):
         device = match_token(user, value.get("otp", ""))
         if device is None:
             raise ValidationError(
@@ -128,7 +129,13 @@ def session(request):
     login(request, user)
     if device:
         otp_login(request, device)
-    return Response({"csrf": get_token(request), "user": identity(user)})
+    return Response(
+        {
+            "csrf": get_token(request),
+            "mfa_available": not settings.MFA_DISABLED,
+            "user": identity(user),
+        }
+    )
 
 
 session.cls.throttle_scope = "auth"
@@ -190,11 +197,14 @@ def mfa(request):
     if request.method == "GET":
         return Response(
             {
-                "required": settings.LOGIN_MFA_REQUIRED,
-                "enabled": bool(list(devices_for_user(request.user))),
-                "verified": request.user.is_verified(),
+                "required": not settings.MFA_DISABLED and settings.LOGIN_MFA_REQUIRED,
+                "enabled": not settings.MFA_DISABLED
+                and bool(list(devices_for_user(request.user))),
+                "verified": not settings.MFA_DISABLED and request.user.is_verified(),
             }
         )
+    if settings.MFA_DISABLED:
+        raise PermissionDenied("Authenticator setup is disabled for this deployment.")
     if list(devices_for_user(request.user)):
         raise ValidationError("MFA is already enabled.")
     data = AuthInput(data=request.data)
@@ -235,7 +245,8 @@ class VerifiedStaffMiddleware:
         from django.http import JsonResponse
 
         if (
-            settings.LOGIN_MFA_REQUIRED
+            not settings.MFA_DISABLED
+            and settings.LOGIN_MFA_REQUIRED
             and request.path.startswith("/api/v1/")
             and request.path
             not in {"/api/v1/session/", "/api/v1/logout/", "/api/v1/mfa/"}

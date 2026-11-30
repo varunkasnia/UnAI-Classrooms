@@ -721,6 +721,7 @@ export interface components {
         RoleEnum: "founder" | "dean" | "teacher" | "student";
         SessionResponse: {
             csrf: string;
+            mfa_available: boolean;
             user: components["schemas"]["Identity"] | null;
         };
         /**

@@ -47,6 +47,7 @@ Add these environment variables in Render:
 | `DATABASE_URL` | Render PostgreSQL Internal Database URL |
 | `PRACTICX_ENV` | `production` |
 | `PRACTICX_HOSTED` | `1` |
+| `PRACTICX_MFA_DISABLED` | Optional. Set to `1` for a password-only demo. |
 | `DJANGO_SECRET_KEY` | A random 64-character hex string |
 | `PRACTICX_PROXY_SECRET` | A different random 64-character hex string, or the value already set in Vercel |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Your Vercel HTTPS origin with no trailing slash |
@@ -68,6 +69,6 @@ In the existing Vercel project's **Settings → Environment Variables**, set the
 - `PRACTICX_API_ORIGIN` set to the new Render service's HTTPS URL, with no path or trailing slash.
 - `PRACTICX_PROXY_SECRET` set to the exact corresponding Render value.
 
-Redeploy the Vercel production deployment so the new settings apply. In the deployed site, sign in with the original founder password and leave **Institution slug** blank. Open **Settings** to finish staff MFA setup. After you verify founder access, remove both `PRACTICX_FIRST_FOUNDER_*` variables from Render. Restarts preserve the stored account and its password.
+Redeploy the Vercel production deployment so the new settings apply. In the deployed site, sign in with the original founder password and leave **Institution slug** blank. If you kept MFA enabled, open **Settings** to finish staff MFA setup. After you verify founder access, remove both `PRACTICX_FIRST_FOUNDER_*` variables from Render. Restarts preserve the stored account and its password.
 
 You can create an institution, invite a dean, and provision teachers and students from the app. When you later run the GitHub Actions release workflow, use the Service ID of this manually created Render Web Service.
