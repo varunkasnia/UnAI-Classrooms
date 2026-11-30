@@ -73,3 +73,5 @@ See [architecture](docs/architecture.md), [security](docs/security.md), [deploym
 ## Render and Vercel
 
 The [deployment handoff](docs/deployment-render-vercel.md) and [PDF guide](docs/deployment%20to%20render%20and%20vercel.pdf) cover provider setup, CI/CD configuration, and optional QA account provisioning. GitHub Actions runs checks on pull requests and pushes to main. Hosted deployment runs only when explicitly selected in a main-branch workflow dispatch or enabled by the repository variable.
+
+For a temporary demo on Render Free, use the [manual Web Service and PostgreSQL setup](docs/render-free-web-service.md).

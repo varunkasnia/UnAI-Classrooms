@@ -458,3 +458,61 @@ class HostedProxyTests(TestCase):
         enrollment = Enrollment.objects.get(student__user=records[3])
         self.assertEqual(enrollment.version.chapters.count(), 15)
         self.assertEqual(enrollment.version.chapters.filter(active=True).count(), 1)
+
+
+class RenderDemoPreparationTests(TestCase):
+    @override_settings(HOSTED=True)
+    def test_startup_creates_only_the_first_founder_and_never_overwrites_password(self):
+        from unittest.mock import patch
+
+        from django.contrib.auth.hashers import make_password
+
+        password = "Render-demo-test-only!471"
+        out = io.StringIO()
+        with patch.dict(
+            "os.environ",
+            {
+                "PRACTICX_FIRST_FOUNDER_USERNAME": "demo-founder",
+                "PRACTICX_FIRST_FOUNDER_PASSWORD_HASH": make_password(password),
+            },
+        ):
+            call_command("prepare_render_demo", stdout=out)
+        founder = User.objects.get(username="demo-founder")
+        self.assertTrue(founder.platform_admin)
+        self.assertTrue(founder.check_password(password))
+        self.assertNotIn(founder.password, out.getvalue())
+        self.assertNotIn(password, out.getvalue())
+
+        with patch.dict(
+            "os.environ",
+            {
+                "PRACTICX_FIRST_FOUNDER_PASSWORD_HASH": make_password(
+                    "Different-secret!441"
+                )
+            },
+            clear=True,
+        ):
+            call_command("prepare_render_demo", stdout=io.StringIO())
+        founder.refresh_from_db()
+        self.assertTrue(founder.check_password(password))
+        self.assertEqual(User.objects.filter(platform_admin=True).count(), 1)
+
+    def test_print_password_hash_does_not_create_user(self):
+        from unittest.mock import patch
+
+        from django.contrib.auth.hashers import check_password
+
+        output = io.StringIO()
+        password = "Render-hash-test-only!518"
+        with patch(
+            "core.management.commands.create_founder.getpass",
+            return_value=password,
+        ):
+            call_command(
+                "create_founder",
+                "demo-founder",
+                print_password_hash=True,
+                stdout=output,
+            )
+        self.assertTrue(check_password(password, output.getvalue().strip()))
+        self.assertFalse(User.objects.filter(username="demo-founder").exists())

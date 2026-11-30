@@ -12,16 +12,22 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("username")
         parser.add_argument("--name", default="Studio founder")
-        parser.add_argument("--password-stdin", action="store_true")
+        password_mode = parser.add_mutually_exclusive_group()
+        password_mode.add_argument("--password-stdin", action="store_true")
+        password_mode.add_argument(
+            "--print-password-hash",
+            action="store_true",
+            help="Print a hash for first-founder bootstrap without saving an account.",
+        )
 
     def handle(self, *args, **options):
         import re
         import sys
 
         username = options["username"].lower()
-        if (
-            not re.fullmatch("[a-z0-9_-]{1,60}", username)
-            or User.objects.filter(username=username).exists()
+        if not re.fullmatch("[a-z0-9_-]{1,60}", username) or (
+            not options["print_password_hash"]
+            and User.objects.filter(username=username).exists()
         ):
             raise CommandError("Enter an unused founder username.")
         password = (
@@ -29,11 +35,16 @@ class Command(BaseCommand):
             if options["password_stdin"]
             else getpass("Password: ")
         )
+        if options["print_password_hash"] and password != getpass("Confirm password: "):
+            raise CommandError("Passwords did not match.")
         user = User(username=username, first_name=options["name"], platform_admin=True)
         try:
             validate_password(password, user)
         except ValidationError as error:
             raise CommandError(" ".join(error.messages)) from error
         user.set_password(password)
+        if options["print_password_hash"]:
+            self.stdout.write(user.password)
+            return
         user.save()
         self.stdout.write(self.style.SUCCESS("Platform founder created."))
