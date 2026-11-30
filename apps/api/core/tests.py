@@ -389,6 +389,14 @@ class StudioTests(TestCase):
         response = client.post(path("mfa/"), {"password": password}, format="json")
         self.assertEqual(response.status_code, 200, response.data)
         self.assertIn("otpauth://totp/", response.data["uri"])
+        exposed_device = TOTPDevice.objects.get(user=staff)
+        denied = client.post(path("mfa/"), {"password": "incorrect"}, format="json")
+        self.assertEqual(denied.status_code, 403)
+        self.assertTrue(TOTPDevice.objects.filter(pk=exposed_device.pk).exists())
+        regenerated = client.post(path("mfa/"), {"password": password}, format="json")
+        self.assertEqual(regenerated.status_code, 200)
+        self.assertNotEqual(response.data["uri"], regenerated.data["uri"])
+        self.assertFalse(TOTPDevice.objects.filter(pk=exposed_device.pk).exists())
         device = TOTPDevice.objects.get(user=staff)
         number = totp(
             device.bin_key,
@@ -405,6 +413,11 @@ class StudioTests(TestCase):
         self.assertEqual(verify.status_code, 200, verify.data)
         self.assertEqual(client.get(path("organization/")).status_code, 200)
         self.assertTrue(client.get(path("session/")).data["user"]["mfa"])
+        already_enabled = client.post(
+            path("mfa/"), {"password": password}, format="json"
+        )
+        self.assertEqual(already_enabled.status_code, 400)
+        self.assertTrue(TOTPDevice.objects.filter(pk=device.pk, confirmed=True).exists())
 
 
 class HostedProxyTests(TestCase):

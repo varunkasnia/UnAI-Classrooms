@@ -206,11 +206,16 @@ def mfa(request):
         User.objects.select_for_update().get(pk=request.user.pk)
         if TOTPDevice.objects.filter(user=request.user, confirmed=True).exists():
             raise ValidationError("MFA is already enabled.")
-        device, _ = TOTPDevice.objects.get_or_create(
-            user=request.user, name="PracticX", confirmed=False
-        )
+        pending = TOTPDevice.objects.filter(user=request.user, confirmed=False)
         if not value.get("token"):
+            pending.delete()
+            device = TOTPDevice.objects.create(
+                user=request.user, name="PracticX", confirmed=False
+            )
             return Response({"uri": device.config_url})
+        device = pending.filter(name="PracticX").first()
+        if device is None:
+            raise ValidationError("Generate a setup URI before verifying.")
         if not device.verify_token(value["token"]):
             raise ValidationError("The code could not be verified.")
         device.confirmed = True

@@ -60,3 +60,7 @@ Added a Free Docker Web Service guide and a startup command that applies migrati
 ## Render Free startup command correction
 
 The Render log for commit `650e68b` shows the image build succeeded. The instance exited with status 127 because its Docker Command treated the quoted chain as a single command name. Replaced the dashboard instruction with `python manage.py run_render_demo`. The launcher applies the existing preparation logic and starts Gunicorn directly on Render's `PORT`. Verified the exact launcher against fresh PostgreSQL with hosted settings. Gunicorn served readiness on the specified port, seeded all 15 chapters, and retained the API proxy guard. All 11 Django tests and the migration dry run passed. The corrected command has yet to be redeployed on Render.
+
+## Safe restart of authenticator setup
+
+Requesting a setup URI again with the correct password now replaces the pending authenticator secret and leaves confirmed devices intact. Verification requires a pending setup. The Django suite passed all 11 tests, including password confirmation, pending secret replacement, successful verification of the replacement, and protection of a confirmed device. Hosted deployment of this change remains pending.
