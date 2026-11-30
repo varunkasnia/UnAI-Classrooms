@@ -1,0 +1,47 @@
+name: PracticX checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: practicx
+          POSTGRES_USER: practicx
+          POSTGRES_PASSWORD: practicx-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U practicx" --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_DB: practicx
+      POSTGRES_USER: practicx
+      POSTGRES_PASSWORD: practicx-ci
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - run: pip install -r apps/api/requirements.lock
+      - run: npm audit --omit=dev --audit-level=high
+      - run: pipx run --spec pip-audit==2.9.0 pip-audit -r apps/api/requirements.lock --no-deps
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: python apps/api/manage.py check
+      - run: python apps/api/manage.py makemigrations --check --dry-run
+      - run: python manage.py test core
+        working-directory: apps/api
+      - run: npm run build
+      - run: docker compose config --quiet
+      - run: npm exec -w @practicx/web -- playwright install --with-deps chromium
+      - run: ./scripts/e2e.sh

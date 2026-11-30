@@ -1,0 +1,15 @@
+.git
+.agents
+.codex
+.aws
+.env
+.venv
+node_modules
+**/node_modules
+**/.next
+**/__pycache__
+**/*.sqlite3
+**/*.tsbuildinfo
+test-results
+.next-dev
+**/.next-dev

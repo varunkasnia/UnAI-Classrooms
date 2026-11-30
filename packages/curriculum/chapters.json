@@ -1,0 +1,474 @@
+[
+  {
+    "number": 1,
+    "title": "Robotics Fundamentals & Architecture",
+    "description": "Identify and connect the mechanical, electrical, sensing and control subsystems in an industrial sorting cell.",
+    "status": "active",
+    "objectives": [
+      "Classify robot architectures and degrees of freedom",
+      "Trace sensing, computation and actuation",
+      "Explain feedback and coordinate frames",
+      "Commission a virtual cell and interpret faults"
+    ],
+    "components": [
+      "Servo",
+      "encoder",
+      "links",
+      "base",
+      "gripper",
+      "conveyor",
+      "photoelectric sensor",
+      "controller",
+      "drive",
+      "supply",
+      "emergency stop"
+    ],
+    "workshop": "Commission a two-joint workcell and compare verified timing and faults.",
+    "acceptance": "Correctly sort five parts in guided commissioning.",
+    "minutes": "90–120 min",
+    "prerequisites": "School-level algebra and basic programming awareness.",
+    "diagram": "cell-flow.svg",
+    "references": [
+      "Original PracticX lesson and engineering illustrations. The KRMU handbook is academic inspiration as described in the project brief. This sequence requires instructor validation before institutional use."
+    ],
+    "sections": [
+      {
+        "title": "A sorting cell on the factory floor",
+        "body": [
+          "A small production line supplies two families of parts in alternating order. The transfer robot must take each one from the conveyor, place it in the correct bin and return to a pose that clears the pick area. The engineering question is how to make each transfer repeatable despite uncertain arrival time.",
+          "The mechanical subsystem determines what can move. Power electronics supply the motor. A sensor converts the arrival of a part to an input. The controller interprets the input and schedules motion. The drive accepts a motion command, and the motor and transmission move the links. The fixture and emergency stop establish additional operating constraints."
+        ],
+        "check": "Which element turns beam interruption into a usable input?",
+        "answer": "The photoelectric sensor conditions the light detector output into a modeled digital trigger. The controller uses it to decide when to move.",
+        "diagram": "cell-flow.svg"
+      },
+      {
+        "title": "Architectures and degrees of freedom",
+        "body": [
+          "A serial robot carries loads along a chain of joints. Each joint changes the pose of all downstream links. A parallel robot uses several chains to support one moving platform. A Cartesian robot uses linear slides aligned with coordinate axes and is useful for rectangular work envelopes. A mobile robot changes its base pose and may be constrained by its wheel geometry.",
+          "A SCARA arrangement commonly uses two vertical-axis rotary joints for horizontal positioning and a vertical slide for tool height. Our teaching cell uses two independent joint angles for planar position and a discrete pick and release lift. Degrees of freedom count independent coordinates. They differ from the number of links, sensors or actuators."
+        ],
+        "check": "How many continuously variable coordinates position the tool in this model?",
+        "answer": "Two. Vertical lift changes a discrete state and adds no continuously integrated coordinate."
+      },
+      {
+        "title": "Frames and reachable positions",
+        "body": [
+          "Use the robot base as the origin and measure distances in metres. The first joint angle is measured from positive x. The second is relative to the first link, so the distal link points at the sum of the two angles. Forward kinematics predicts tool position. Inverse kinematics finds candidate angles for a requested position.",
+          "Even before joint limits, the two-link workspace lies between the difference and sum of the link lengths. Elbow-up and elbow-down poses can reach the same point. Joint limits and nearby fixtures determine whether a pose and the route to it are feasible."
+        ],
+        "formula": "x=L_1\\cos q_1 + L_2\\cos(q_1+q_2),\\quad y=L_1\\sin q_1+L_2\\sin(q_1+q_2)",
+        "example": "With links 0.35 m and 0.25 m and both joints at 0°, x = 0.35 + 0.25 = 0.60 m and y = 0. At q₁ = 90° with q₂ = 0°, the result is (0, 0.60 m). The ideal radial interval is 0.10–0.60 m.",
+        "check": "Can the default arm reach (0.70, 0) m?",
+        "answer": "No. The distance from the base exceeds the combined link lengths by 0.10 m.",
+        "diagram": "frames.svg"
+      },
+      {
+        "title": "Transmissions, encoders and payload",
+        "body": [
+          "A gearbox trades motor speed for output torque. A ten-to-one reduction means ten input revolutions per output revolution. Losses lower the torque available at the output. Backlash can introduce small positioning errors when reversing direction.",
+          "An incremental encoder reports sampled changes in angular position relative to a reference. Quantization rounds the measured angle to a count. Payload ratings describe a permitted load under specified conditions. A real robot also requires analysis of acceleration, motor heating, gripper geometry and eccentric loads.",
+          "For a lift with a 0.35 kg part whose centre of mass is 0.25 m from a horizontal joint axis, the static gravitational moment is about 0.35 × 9.81 × 0.25 = 0.86 N·m. The planar joints in this sorting cell turn about vertical axes, so this example applies to a horizontal lift axis. It shows why a direction and lever arm must accompany a torque estimate."
+        ],
+        "example": "An effective 2,048 counts per output revolution gives 360° / 2,048 ≈ 0.176° per count. At a 0.35 m radius, that is about 1.07 mm of tangential travel per count, using distance = radius × angle in radians.",
+        "check": "Does increasing encoder resolution alone increase available motor torque?",
+        "answer": "No. It changes the measurement increment. The actuator, gearing, drive and supply determine available torque."
+      },
+      {
+        "title": "Feedback, interlocks and signal timing",
+        "body": [
+          "An open-loop action sends a command without measuring the resulting state. A closed-loop controller measures the response, compares it with its reference and adjusts the command. The servo in this lab is represented by bounded kinematic tracking and a quantized encoder readout, so the lab does not model loop gains or electrical dynamics.",
+          "A photoelectric trigger indicates presence. The two classes are provided by simulated metadata. The timing monitor observes binary signals on compatible ports. Compare detection, command scheduling and tool motion on the same simulation clock. An emergency stop latches motion off and requires explicit reset. Real industrial safety requires certified design, validation and procedures."
+        ],
+        "example": "If the sensor is 70 mm before the station and the belt moves at 0.10 m/s, travel from the beam to the station takes 0.07 / 0.10 = 0.70 s. A controller delay of 0.05 s consumes 5 mm of travel at that speed.",
+        "check": "What is the expected result of resetting from an emergency stop?",
+        "answer": "Reset clears the latch and restores the initial cell state. Start the next run explicitly after checking the setup."
+      },
+      {
+        "title": "Commission, observe and challenge",
+        "body": [
+          "Open the guided scene and check the connection from sensor.detect to controller.detect. Verify the configured payload is below the gripper rating. Enable stop at pick and run five parts. Inspect the encoder and signal monitor during the first cycle. For each part record class, assigned bin, detection time, release time and observed fault.",
+          "A cycle starts when the part first crosses the sensor and ends at correct release. Mean cycle time uses only correctly deposited parts. Sorting accuracy uses all scheduled parts as its denominator, including parts never deposited. Throughput is correctly deposited parts divided by elapsed simulation minutes. The reference configuration sorted ten parts with a mean of 1.109 s and finished its final return at 28.883 s (seed 73).",
+          "Challenge A: start with an empty assembly and reconstruct the graph. Sort ten parts with at least 90% correct, zero collisions and overloads, and mean cycle time at or below 1.25 s. Explain how you used the timing probe to find a bottleneck.",
+          "Challenge B: turn off stop at pick and tune belt speed, beam offset and controller delay to prevent stale pickup. Record one failure and one successful run. Explain which event demonstrated that the part remained available at pickup. Use the same ten-part requirements."
+        ],
+        "check": "What evidence distinguishes a stale pickup from an overload?",
+        "answer": "Stale pickup occurs when the part leaves the pick window. Overload is rejected at grip because payload exceeds the configured rating."
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What originates the position frame in the lab?",
+        "options": [
+          "Robot base",
+          "Bin B",
+          "Photoelectric beam"
+        ],
+        "answer": 0,
+        "explanation": "The base defines the model origin."
+      },
+      {
+        "prompt": "How many continuous coordinates are used for planar tool position?",
+        "options": [
+          "One",
+          "Two",
+          "Three"
+        ],
+        "answer": 1,
+        "explanation": "The arm has two angle coordinates."
+      },
+      {
+        "prompt": "Which architecture has multiple chains supporting one platform?",
+        "options": [
+          "Cartesian",
+          "Serial",
+          "Parallel"
+        ],
+        "answer": 2,
+        "explanation": "Parallel chains share support of a platform."
+      },
+      {
+        "prompt": "What is the outer ideal radius with the default links?",
+        "options": [
+          "0.10 m",
+          "0.35 m",
+          "0.60 m"
+        ],
+        "answer": 2,
+        "explanation": "The outer radius is the sum of link lengths."
+      },
+      {
+        "prompt": "What is the inner ideal radius with the default links?",
+        "options": [
+          "0.10 m",
+          "0.25 m",
+          "0.60 m"
+        ],
+        "answer": 0,
+        "explanation": "The inner radius is the absolute difference of the lengths."
+      },
+      {
+        "prompt": "What distinguishes closed-loop control?",
+        "options": [
+          "Measurement adjusts the next action",
+          "It uses a fixed command only",
+          "It requires a conveyor"
+        ],
+        "answer": 0,
+        "explanation": "Feedback changes the commanded action based on the measured response."
+      },
+      {
+        "prompt": "What does increasing encoder counts per revolution change?",
+        "options": [
+          "Measurement angle increment",
+          "Mechanical payload rating",
+          "Pick station position"
+        ],
+        "answer": 0,
+        "explanation": "Each count corresponds to a smaller angular increment."
+      },
+      {
+        "prompt": "What determines a workpiece class in this lab?",
+        "options": [
+          "Pixel classification",
+          "Supplied metadata",
+          "Motor current"
+        ],
+        "answer": 1,
+        "explanation": "The model supplies class metadata when the sensor beam is crossed."
+      },
+      {
+        "prompt": "What does a 10:1 reduction do ideally?",
+        "options": [
+          "Raises output speed tenfold",
+          "Leaves speed unchanged",
+          "Reduces output speed tenfold"
+        ],
+        "answer": 2,
+        "explanation": "Ten input rotations give one output rotation."
+      },
+      {
+        "prompt": "What is the sorting-accuracy denominator?",
+        "options": [
+          "Only the correctly sorted parts",
+          "All scheduled parts",
+          "Only parts detected before a fault"
+        ],
+        "answer": 1,
+        "explanation": "Missed and unsorted parts remain in the denominator."
+      },
+      {
+        "prompt": "What happens when virtual emergency stop is pressed?",
+        "options": [
+          "The belt accelerates",
+          "The arm returns home immediately",
+          "Motion is latched off"
+        ],
+        "answer": 2,
+        "explanation": "The latch must be cleared by explicit reset."
+      },
+      {
+        "prompt": "How much time does a part take to travel 70 mm at 0.10 m/s?",
+        "options": [
+          "0.07 s",
+          "0.70 s",
+          "7.0 s"
+        ],
+        "answer": 1,
+        "explanation": "Distance divided by speed is 0.07 m / 0.10 m/s."
+      }
+    ],
+    "glossary": {
+      "Datum": "A reference from which other positions are measured.",
+      "Payload": "A load carried by the tool.",
+      "Quantization": "Representation of a continuous measurement as discrete levels.",
+      "Interlock": "A condition that inhibits operation when requirements are unmet.",
+      "Throughput": "Correctly deposited workpieces per elapsed simulation minute."
+    }
+  },
+  {
+    "number": 2,
+    "title": "Robotic Components & Actuators",
+    "description": "Select an actuator for a specified payload and duty cycle.",
+    "status": "planned",
+    "objectives": [
+      "Compare servo, stepper and BLDC motors",
+      "Calculate gearbox tradeoffs"
+    ],
+    "components": [
+      "Servo",
+      "stepper",
+      "BLDC",
+      "gearboxes",
+      "encoders"
+    ],
+    "workshop": "Compare torque-speed curves, gear ratios and thermal limits.",
+    "acceptance": "Justify a selection using load, speed and duty-cycle margins."
+  },
+  {
+    "number": 3,
+    "title": "Sensors & Instrumentation",
+    "description": "Measure and explain the uncertainty in a sensing pipeline.",
+    "status": "planned",
+    "objectives": [
+      "Explain sampling, bias and noise",
+      "Quantify calibration error"
+    ],
+    "components": [
+      "LiDAR",
+      "IMU",
+      "incremental encoder",
+      "proximity sensor"
+    ],
+    "workshop": "Calibrate a sensor suite and compare error before and after calibration.",
+    "acceptance": "Report sampling conditions and error against a reference."
+  },
+  {
+    "number": 4,
+    "title": "Embedded Systems for Robotics",
+    "description": "Coordinate control and acquisition under timing constraints.",
+    "status": "planned",
+    "objectives": [
+      "Explain timers, PWM and interrupts",
+      "Measure deadline misses and latency"
+    ],
+    "components": [
+      "STM32-class controller",
+      "CAN bus",
+      "timer",
+      "RTOS scheduler"
+    ],
+    "workshop": "Configure a motor-control and sensor-acquisition pipeline.",
+    "acceptance": "Report repeatable timing and identify missed deadlines."
+  },
+  {
+    "number": 5,
+    "title": "Coordinate Frames & Transformations",
+    "description": "Describe the same pose in base, tool and camera coordinates.",
+    "status": "planned",
+    "objectives": [
+      "Compose rotations and rigid transformations",
+      "Interpret homogeneous matrices"
+    ],
+    "components": [
+      "Robot base",
+      "tool frame",
+      "camera",
+      "calibration target"
+    ],
+    "workshop": "Calibrate base, tool and camera frames against a target.",
+    "acceptance": "Quantify residual alignment error in a declared reference frame."
+  },
+  {
+    "number": 6,
+    "title": "Forward Kinematics",
+    "description": "Predict serial manipulator pose from measured joint angles.",
+    "status": "planned",
+    "objectives": [
+      "Derive DH matrices",
+      "Compare predicted and measured tool pose"
+    ],
+    "components": [
+      "2R arm",
+      "3R arm",
+      "spatial 6R model"
+    ],
+    "workshop": "Configure 2R and 3R planar arms and compare tool positions.",
+    "acceptance": "Reproduce the measured pose within declared numerical tolerance."
+  },
+  {
+    "number": 7,
+    "title": "Inverse Kinematics",
+    "description": "Find joint coordinates for a target and evaluate alternative solutions.",
+    "status": "planned",
+    "objectives": [
+      "Compare geometric and numerical solvers",
+      "Evaluate branches and joint limits"
+    ],
+    "components": [
+      "Joint encoder",
+      "serial arm",
+      "target markers"
+    ],
+    "workshop": "Run target-driven pick-and-place including unreachable targets.",
+    "acceptance": "Identify infeasible targets and characterize solver convergence."
+  },
+  {
+    "number": 8,
+    "title": "Jacobian & Differential Kinematics",
+    "description": "Relate changes in joints to tool velocities and forces.",
+    "status": "planned",
+    "objectives": [
+      "Calculate the Jacobian",
+      "Interpret manipulability and singularity"
+    ],
+    "components": [
+      "3R arm",
+      "joint velocity traces",
+      "tool-force model"
+    ],
+    "workshop": "Analyze velocity amplification on a 3R arm.",
+    "acceptance": "Locate a near-singular pose using a velocity plot."
+  },
+  {
+    "number": 9,
+    "title": "Robot Dynamics",
+    "description": "Estimate how loads and motion affect joint torque.",
+    "status": "planned",
+    "objectives": [
+      "Explain inertia, Coriolis and gravity terms",
+      "Evaluate torque and saturation"
+    ],
+    "components": [
+      "Two-link arm",
+      "configurable payload",
+      "torque-limited actuator"
+    ],
+    "workshop": "Compare torque needs under varying payload and velocity.",
+    "acceptance": "Validate model outputs and identify saturation."
+  },
+  {
+    "number": 10,
+    "title": "Trajectory Generation",
+    "description": "Construct time-dependent references under motion constraints.",
+    "status": "planned",
+    "objectives": [
+      "Compare cubic, quintic and trapezoidal profiles",
+      "Evaluate velocity and acceleration bounds"
+    ],
+    "components": [
+      "Joint reference generator",
+      "joint limits",
+      "timing plots"
+    ],
+    "workshop": "Optimize cycle time while respecting motion bounds.",
+    "acceptance": "Plot tracking references and demonstrate limit compliance."
+  },
+  {
+    "number": 11,
+    "title": "Robotic Control Systems",
+    "description": "Tune feedback and measure the response to a disturbance.",
+    "status": "planned",
+    "objectives": [
+      "Explain feedback, PID and state-space control",
+      "Measure stability and transient response"
+    ],
+    "components": [
+      "Motor-joint plant",
+      "PID controller",
+      "disturbance source"
+    ],
+    "workshop": "Tune response and compare overshoot, settling time and residual error.",
+    "acceptance": "Report all three metrics under equivalent test conditions."
+  },
+  {
+    "number": 12,
+    "title": "Mobile Robot Kinematics",
+    "description": "Predict differential-drive motion and quantify odometric drift.",
+    "status": "planned",
+    "objectives": [
+      "Derive differential-drive motion",
+      "Explain nonholonomic constraints"
+    ],
+    "components": [
+      "Differential-drive base",
+      "wheel encoders",
+      "odometry"
+    ],
+    "workshop": "Calibrate wheel radius and track width and evaluate path tracking.",
+    "acceptance": "Explain how calibration affects measured path error."
+  },
+  {
+    "number": 13,
+    "title": "Motion Planning & Obstacle Avoidance",
+    "description": "Choose a planning method for a constrained workspace.",
+    "status": "planned",
+    "objectives": [
+      "Compare A*, Dijkstra, PRM and RRT",
+      "Measure clearance, travel and runtime"
+    ],
+    "components": [
+      "Warehouse map",
+      "obstacle geometry",
+      "robot footprint"
+    ],
+    "workshop": "Plan collision-free routes and compare path length, runtime and clearance.",
+    "acceptance": "Compare methods on a shared map and verify route clearance."
+  },
+  {
+    "number": 14,
+    "title": "SLAM & Sensor Fusion",
+    "description": "Estimate robot motion and map consistency with uncertain measurements.",
+    "status": "planned",
+    "objectives": [
+      "Explain EKF, mapping and loop closure",
+      "Evaluate uncertainty against ground truth"
+    ],
+    "components": [
+      "Wheel odometry",
+      "IMU",
+      "LiDAR",
+      "map reference"
+    ],
+    "workshop": "Fuse odometry, IMU and LiDAR and compare pose and map error.",
+    "acceptance": "Report pose residual and explain loop closure effects."
+  },
+  {
+    "number": 15,
+    "title": "ROS 2 & Robotic System Integration",
+    "description": "Reason about distributed navigation and perception interfaces.",
+    "status": "planned",
+    "objectives": [
+      "Explain nodes, topics, services, actions and QoS",
+      "Diagnose message and lifecycle failures"
+    ],
+    "components": [
+      "Navigation node",
+      "perception node",
+      "lifecycle manager",
+      "QoS profiles"
+    ],
+    "workshop": "Assemble a graph and diagnose dropped messages and lifecycle failures. Browser emulation and real ROS integration require separate validation.",
+    "acceptance": "Explain a reproduced failure using graph and message evidence."
+  }
+]

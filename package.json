@@ -1,0 +1,1 @@
+{"name":"practicx","private":true,"workspaces":["apps/web","packages/simulation"],"scripts":{"dev":"npm run dev -w @practicx/web","build":"npm run build -w @practicx/web","typecheck":"npm run typecheck -w @practicx/web","lint":"npm run lint -w @practicx/web","test":"node --experimental-strip-types --test packages/simulation/src/*.test.ts"}}

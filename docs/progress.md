@@ -1,0 +1,44 @@
+# Progress
+
+## Implemented slices
+
+1. Created the monorepo, Compose and proxy configuration, initial Django migration, CI and isolated development accounts for two institutions. Dependency versions and lockfiles are tracked.
+2. Added founder, dean, teacher and student access, session authentication and CSRF, expiring one-use invitations, recovery and revocation, staff TOTP, course assignments, and transactional CSV/XLSX imports.
+3. Seeded exactly 15 ordered chapters. Chapter 01 contains original lessons, two labeled diagrams, worked calculations, knowledge checks, a component explorer, notes, bookmarks, progress and 12 quiz questions. The other chapters are planned. The course editor supports a draft copy, section edits/reordering, preview, review and publication. Enrollments stay pinned to their version.
+4. Implemented the SCARA-inspired sorting cell with worker simulation, original Konva and SVG component art, part placement, typed connections, guided and blank scenes, revisioned drafts, latched stop and actual telemetry. The ten-part reference at seed 73 correctly placed 10/10 items with zero collisions and overloads. Mean detect-to-release time was 1.109 s. Final return was at 28.883 s. The continuous-belt variant also met the 1.25 s benchmark in an automated engine test.
+5. Added trusted replay, immutable attempt inputs, computed rubric, retry history, reasoned instructor grade overrides, reports, roster and personal-data exports, and database-derived completion and mastery.
+6. Ran the verification below and prepared the deployment and privacy guidance. No external deployment was performed.
+
+## Commands and verified results
+
+- `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` passed. Engine tests cover kinematics/branches, reach and joint limits, collision, determinism, stationary and moving-belt sorting, encoder quantization, missed pickup, overload, missing connection, emergency stop, reset and invalid inputs.
+- `(cd apps/api && ../../.venv/bin/python manage.py test core)` passed seven API integration tests on SQLite and a temporary PostgreSQL 18.6 UTF-8 cluster. The tests cover tenant/user scope, guessed report URLs, staff separation, authorization, CSRF, activation and revoked codes, XLSX validation, TOTP, version pinning, trusted grading, and exports.
+- `PRACTICX_PYTHON=.venv/bin/python ./scripts/schema.sh`, `manage.py check`, and `manage.py makemigrations --check --dry-run` passed. OpenAPI validated without warnings.
+- `PRACTICX_PYTHON=.venv/bin/python PRACTICX_CHROME=/usr/bin/google-chrome ./scripts/e2e.sh --reporter=list` passed two Chromium scenarios. Public layout was checked at 360, 768, 1024 and 1440 px, keyboard command navigation worked, and the mobile lesson fit 360 px. The four-role scenario provisions an institution and batch, imports and activates a student, completes reading and a quiz, assembles a blank cell through labeled controls, rejects incompatible wiring, saves and restores a draft, steps and stops the cell, submits, grades, downloads a report and verifies the dean’s aggregate. This suite caught and drove fixes for dev proxy trailing slashes, the trusted development origin, rate budgets being consumed by read-only session checks, and mobile lesson overflow.
+- `PRACTICX_BROWSER_MODE=production PRACTICX_PYTHON=.venv/bin/python PRACTICX_CHROME=/usr/bin/google-chrome ./scripts/e2e.sh --reporter=list` passed both Chromium scenarios against the compiled Next.js app and Web Worker. Captures include [the overview](screenshots/overview-1440.png) and the workshop at [1280 px](screenshots/workshop-1280.png) and [1440 px](screenshots/workshop-1440.png).
+- The production build uses Webpack. The default Turbopack build attempted to bind an internal port blocked by the execution environment. The Next.js config uses the installed TypeScript API for build checks.
+- `docker compose config --quiet` passed. `docker compose up --build --wait` could not connect to either local Docker daemon. The full container and nginx stack has yet to be booted.
+
+## Local performance measurements
+
+Browser QA ran with headless Chrome 151 on a 12th Gen Intel Core i5-1240P host with 16 GiB RAM. Workshop captures at 1280 and 1440 px used the standard 13-part scene. Production bundles associated with the lazy workshop import plus its Worker totalled 309,527 bytes when individually gzipped with Node zlib. This excludes the shared application shell. The entire authored art directory was 22,674 bytes on disk before compression.
+
+`python scripts/load-smoke.py --port 8210 --students 100 --disposable-database` ran against two Gunicorn workers with two threads each and PostgreSQL 18.6 on the same host. The harness used 100 freshly provisioned synthetic sessions and synchronized the first requests. Requests went directly to the local API. This excludes nginx, TLS, external latency, and browser rendering.
+
+| Operation | Requests | p95 (ms) |
+|---|---:|---:|
+| Session | 100 | 2919.1 |
+| Course | 100 | 347.5 |
+| Chapter | 100 | 299.4 |
+| Reading progress | 20 | 252.5 |
+| Draft write | 20 | 352.5 |
+| Verified replay | 10 | 325.2 |
+
+All 350 requests returned 2xx in 4.093 seconds. Response bodies totalled 2,118,941 bytes before compression. PostgreSQL recorded 3,330 statements with 94.20 ms of statement execution time across the fixture post-setup interval. The maximum sampled cumulative CPU was 96.4% for one Gunicorn worker, and the maximum sampled worker RSS was 71,872 KiB. These worker samples exclude the database and short-lived replay children. The 2.92 s session p95 includes the synchronized startup queue. The results do not establish hosting capacity or the behavior of a proxy rate limiter under a shared campus IP.
+
+## Remaining before a production pilot
+
+- Boot the full Compose stack and verify its PostgreSQL version, TLS and proxy headers. Rehearse restore from an encrypted backup. Validate the lesson and grading with instructors.
+- Profile a representative 30-component scene for 20 minutes on an 8 GB integrated-graphics laptop. The current assembly supports one operational instance of each implemented part type. Long-session frame rate and memory behavior are unmeasured.
+- Review accessibility against WCAG 2.2 AA and perform security review with production MFA, ingress limits and the intended institution retention and deletion workflow.
+- Private object storage, additional chapter adapters, granular lesson assignment and roster pagination, part rotation, email/SSO delivery, recovery of locked-out MFA devices, automated erasure and spaced practice remain follow-up work. The baseline uses local instructional art and server-generated private reports.

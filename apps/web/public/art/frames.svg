@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 248" role="img" aria-labelledby="title description">
+<title id="title">Base coordinate frame of a two-link robot</title><desc id="description">Positive X points right and positive Y points up. The first amber link makes angle q1 with base X. The steel link makes relative angle q2 with the extension of the first link. The tool coordinate is projected onto the base axes.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0l5 3-5 3" fill="none" stroke="#456389"/></marker><linearGradient id="amber" x2="0" y2="1"><stop stop-color="#fabd57"/><stop offset="1" stop-color="#bb7024"/></linearGradient></defs>
+<rect x="1" y="1" width="698" height="246" rx="14" fill="#f1f5ff" stroke="#dce3f2"/>
+<g stroke="#456389" fill="none" stroke-width="1.5" marker-end="url(#arrow)"><path d="M148 196h478"/><path d="M148 196V28"/></g>
+<g stroke="#7891a9" stroke-dasharray="4 4" fill="none"><path d="M461 136V196M148 136h313M333 109l104-50"/></g>
+<path d="M148 196 333 109" stroke="url(#amber)" stroke-width="19" stroke-linecap="round"/>
+<path d="m333 109 128 27" stroke="#657e9a" stroke-width="15" stroke-linecap="round"/>
+<g fill="#19345e" stroke="#afc0d5" stroke-width="2"><circle cx="148" cy="196" r="10"/><circle cx="333" cy="109" r="8"/><circle cx="461" cy="136" r="7"/></g>
+<g stroke="#0f766e" fill="none" stroke-width="2"><path d="M193 196a45 45 0 0 0-4-19"/><path d="M369 92a40 40 0 0 1 3 25"/></g>
+<g fill="#263a61" font-family="system-ui" font-size="15" font-weight="650"><text x="132" y="34">+Y</text><text x="633" y="201">+X</text><text x="105" y="222">Base datum</text><text x="238" y="141">L₁</text><text x="401" y="114">L₂</text><text x="476" y="130">Tool (x, y)</text><text x="458" y="218">x</text><text x="128" y="140">y</text></g>
+<g fill="#0f766e" font-family="system-ui" font-size="15" font-weight="700"><text x="197" y="184">q₁</text><text x="379" y="98">q₂</text></g>
+</svg>

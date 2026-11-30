@@ -1,0 +1,2 @@
+# PracticX
+Keep chapter 01 the sole executable workshop until additional versioned adapters and their assessments exist. Maintain browser/server replay parity. Scope authenticated object queries before lookup, reject cross-institution relationships and add permission regression checks when extending resources. Keep generated credentials and private data out of tracked files. Record actual verification and limitations in docs/progress.md. External deployment requires explicit authorization.

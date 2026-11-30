@@ -1,0 +1,1549 @@
+openapi: 3.0.3
+info:
+  title: PracticX API
+  version: 1.0.0
+paths:
+  /api/v1/activate/:
+    post:
+      operationId: activate_create
+      tags:
+      - activate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthInputRequest'
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/analytics/:
+    get:
+      operationId: analytics_retrieve
+      tags:
+      - analytics
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/analytics/export/:
+    get:
+      operationId: analytics_export_retrieve
+      tags:
+      - analytics
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+          description: ''
+  /api/v1/audit/:
+    get:
+      operationId: audit_retrieve
+      tags:
+      - audit
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/author/:
+    get:
+      operationId: author_retrieve
+      tags:
+      - author
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: author_create
+      tags:
+      - author
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthorInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthorInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/catalog/:
+    get:
+      operationId: catalog_retrieve
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogResponse'
+          description: ''
+    post:
+      operationId: catalog_create
+      tags:
+      - catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DemoInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DemoInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DemoInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/chapters/{number}/:
+    get:
+      operationId: chapters_retrieve
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chapters
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    patch:
+      operationId: chapters_partial_update
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chapters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProgressInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProgressInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProgressInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/chapters/{number}/quiz/:
+    post:
+      operationId: chapters_quiz_create
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chapters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuizInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuizInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizResult'
+          description: ''
+  /api/v1/course/:
+    get:
+      operationId: course_retrieve
+      tags:
+      - course
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseResponse'
+          description: ''
+  /api/v1/experiments/:
+    get:
+      operationId: list_experiments
+      tags:
+      - experiments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptsPage'
+          description: ''
+    post:
+      operationId: submit_experiment
+      tags:
+      - experiments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttemptInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AttemptInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttemptInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FullAttempt'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FullAttempt'
+          description: ''
+  /api/v1/experiments/{id}/:
+    get:
+      operationId: get_experiment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - experiments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FullAttempt'
+          description: ''
+    post:
+      operationId: review_experiment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - experiments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GradeInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GradeInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FullAttempt'
+          description: ''
+  /api/v1/experiments/{id}/report/:
+    get:
+      operationId: experiments_report_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - experiments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+          description: ''
+  /api/v1/imports/{id}/commit/:
+    post:
+      operationId: imports_commit_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - imports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/imports/preview/:
+    post:
+      operationId: imports_preview_create
+      tags:
+      - imports
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/imports/template/:
+    get:
+      operationId: imports_template_retrieve
+      tags:
+      - imports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+          description: ''
+  /api/v1/institutions/:
+    get:
+      operationId: institutions_retrieve
+      tags:
+      - institutions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: institutions_create
+      tags:
+      - institutions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstitutionInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InstitutionInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InstitutionInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/institutions/{id}/:
+    get:
+      operationId: get_institution_license
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institutions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    patch:
+      operationId: update_institution_license
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - institutions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLicenseInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLicenseInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLicenseInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/logout/:
+    post:
+      operationId: logout_create
+      tags:
+      - logout
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/mfa/:
+    get:
+      operationId: mfa_retrieve
+      tags:
+      - mfa
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: mfa_create
+      tags:
+      - mfa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/organization/:
+    get:
+      operationId: organization_retrieve
+      tags:
+      - organization
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: organization_create
+      tags:
+      - organization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/organization/roster-export/:
+    get:
+      operationId: organization_roster_export_retrieve
+      tags:
+      - organization
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+          description: ''
+  /api/v1/platform/overview/:
+    get:
+      operationId: platform_overview_retrieve
+      tags:
+      - platform
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/profile/:
+    patch:
+      operationId: profile_partial_update
+      tags:
+      - profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/profile/export/:
+    get:
+      operationId: profile_export_retrieve
+      tags:
+      - profile
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/profile/password/:
+    post:
+      operationId: profile_password_create
+      tags:
+      - profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/profile/sessions/:
+    post:
+      operationId: profile_sessions_create
+      tags:
+      - profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CurrentPasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CurrentPasswordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CurrentPasswordRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/session/:
+    get:
+      operationId: session_retrieve
+      tags:
+      - session
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+          description: ''
+    post:
+      operationId: session_create
+      tags:
+      - session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthInputRequest'
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+          description: ''
+  /api/v1/workshop/draft/:
+    get:
+      operationId: workshop_draft_retrieve
+      tags:
+      - workshop
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftResponse'
+          description: ''
+    put:
+      operationId: workshop_draft_update
+      tags:
+      - workshop
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DraftInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DraftInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftWriteResponse'
+          description: ''
+components:
+  schemas:
+    AdminInputActionEnum:
+      enum:
+      - department
+      - cohort
+      - teacher
+      - assign_teacher
+      - assign_course
+      - recover
+      - revoke_codes
+      - deactivate
+      type: string
+      description: |-
+        * `department` - department
+        * `cohort` - cohort
+        * `teacher` - teacher
+        * `assign_teacher` - assign_teacher
+        * `assign_course` - assign_course
+        * `recover` - recover
+        * `revoke_codes` - revoke_codes
+        * `deactivate` - deactivate
+    AdminInputRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/AdminInputActionEnum'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        handle:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        department:
+          type: string
+          format: uuid
+        cohort:
+          type: string
+          format: uuid
+        teacher:
+          type: string
+          format: uuid
+        member:
+          type: string
+          format: uuid
+      required:
+      - action
+    AttemptInputRequest:
+      type: object
+      properties:
+        scene:
+          type: object
+          additionalProperties: {}
+        seed:
+          type: integer
+          maximum: 4294967295
+          minimum: 1
+          format: int64
+        goal:
+          $ref: '#/components/schemas/GoalEnum'
+        ticks:
+          type: integer
+          maximum: 21601
+          minimum: 1
+        request_id:
+          type: string
+          format: uuid
+        observations:
+          type: string
+          maxLength: 4000
+        reflection:
+          type: string
+          maxLength: 4000
+      required:
+      - goal
+      - observations
+      - reflection
+      - request_id
+      - scene
+      - seed
+      - ticks
+    AttemptResults:
+      type: object
+      properties:
+        correct:
+          type: integer
+        goal:
+          type: integer
+        phase:
+          type: string
+        fault:
+          type: string
+      required:
+      - correct
+      - fault
+      - goal
+      - phase
+    AttemptRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created:
+          type: string
+          format: date-time
+        student:
+          type: string
+        engine:
+          type: string
+        rubric:
+          type: integer
+        score:
+          type: integer
+        reviewed_score:
+          type: integer
+          nullable: true
+        feedback:
+          type: string
+          nullable: true
+        results:
+          $ref: '#/components/schemas/AttemptResults'
+      required:
+      - created
+      - engine
+      - feedback
+      - id
+      - results
+      - reviewed_score
+      - rubric
+      - score
+      - student
+    AttemptsPage:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttemptRow'
+        next:
+          type: integer
+          nullable: true
+      required:
+      - next
+      - results
+    AuthInputRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 50
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        otp:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+        token:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+    AuthorInputActionEnum:
+      enum:
+      - draft
+      - save
+      - review
+      - reopen
+      - publish
+      type: string
+      description: |-
+        * `draft` - draft
+        * `save` - save
+        * `review` - review
+        * `reopen` - reopen
+        * `publish` - publish
+    AuthorInputRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/AuthorInputActionEnum'
+        number:
+          type: integer
+          maximum: 15
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        workshop:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        acceptance:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        objectives:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 300
+          maxItems: 10
+          minItems: 1
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonSectionRequest'
+      required:
+      - action
+    CatalogResponse:
+      type: object
+      properties:
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChapterPreview'
+      required:
+      - chapters
+    ChapterPreview:
+      type: object
+      properties:
+        number:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        minutes:
+          type: string
+        prerequisites:
+          type: string
+        objectives:
+          type: array
+          items:
+            type: string
+        components:
+          type: array
+          items:
+            type: string
+        workshop:
+          type: string
+        acceptance:
+          type: string
+        references:
+          type: array
+          items:
+            type: string
+      required:
+      - acceptance
+      - components
+      - description
+      - number
+      - objectives
+      - status
+      - title
+      - workshop
+    ChapterProgressSummary:
+      type: object
+      properties:
+        number:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        minutes:
+          type: string
+        prerequisites:
+          type: string
+        objectives:
+          type: array
+          items:
+            type: string
+        components:
+          type: array
+          items:
+            type: string
+        workshop:
+          type: string
+        acceptance:
+          type: string
+        references:
+          type: array
+          items:
+            type: string
+        read:
+          type: boolean
+        bookmark:
+          type: boolean
+        complete:
+          type: boolean
+      required:
+      - acceptance
+      - bookmark
+      - complete
+      - components
+      - description
+      - number
+      - objectives
+      - read
+      - status
+      - title
+      - workshop
+    CourseResponse:
+      type: object
+      properties:
+        title:
+          type: string
+        version:
+          type: integer
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChapterProgressSummary'
+      required:
+      - chapters
+      - title
+      - version
+    CurrentPasswordRequest:
+      type: object
+      properties:
+        current:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - current
+    DemoInputRequest:
+      type: object
+      properties:
+        institution:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          minLength: 1
+        message:
+          type: string
+          maxLength: 1500
+      required:
+      - email
+      - institution
+    DiagramEnum:
+      enum:
+      - cell-flow.svg
+      - frames.svg
+      type: string
+      description: |-
+        * `cell-flow.svg` - cell-flow.svg
+        * `frames.svg` - frames.svg
+    DraftInputRequest:
+      type: object
+      properties:
+        scene:
+          type: object
+          additionalProperties: {}
+        revision:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+      required:
+      - revision
+      - scene
+    DraftResponse:
+      type: object
+      properties:
+        scene:
+          type: object
+          additionalProperties: {}
+          nullable: true
+        revision:
+          type: integer
+      required:
+      - revision
+      - scene
+    DraftWriteResponse:
+      type: object
+      properties:
+        revision:
+          type: integer
+      required:
+      - revision
+    FullAttempt:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        created:
+          type: string
+          format: date-time
+        student:
+          type: string
+        engine:
+          type: string
+        rubric:
+          type: integer
+        score:
+          type: integer
+        reviewed_score:
+          type: integer
+          nullable: true
+        feedback:
+          type: string
+          nullable: true
+        results:
+          type: object
+          additionalProperties: {}
+        inputs:
+          type: object
+          additionalProperties: {}
+      required:
+      - created
+      - engine
+      - feedback
+      - id
+      - inputs
+      - results
+      - reviewed_score
+      - rubric
+      - score
+      - student
+    GoalEnum:
+      enum:
+      - 5
+      - 10
+      type: integer
+      description: |-
+        * `5` - 5
+        * `10` - 10
+    GradeInputRequest:
+      type: object
+      properties:
+        score:
+          type: integer
+          maximum: 100
+          minimum: 0
+        feedback:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - feedback
+      - reason
+      - score
+    Identity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        institution:
+          type: string
+          nullable: true
+        slug:
+          type: string
+        preferences:
+          type: object
+          additionalProperties:
+            type: boolean
+        mfa:
+          type: boolean
+      required:
+      - id
+      - institution
+      - mfa
+      - name
+      - preferences
+      - role
+      - slug
+    ImportUploadRequest:
+      type: object
+      properties:
+        cohort:
+          type: string
+          format: uuid
+        file:
+          type: string
+          format: binary
+      required:
+      - cohort
+      - file
+    InstitutionInputRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: ^[a-z0-9-]+$
+        seats:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        dean:
+          type: string
+          minLength: 1
+          maxLength: 100
+        handle:
+          type: string
+          minLength: 1
+          default: dean
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - dean
+      - name
+      - seats
+      - slug
+    LessonSectionRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 150
+        body:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 4000
+          maxItems: 20
+          minItems: 1
+        diagram:
+          $ref: '#/components/schemas/DiagramEnum'
+        formula:
+          type: string
+          minLength: 1
+          maxLength: 600
+        example:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        check:
+          type: string
+          minLength: 1
+          maxLength: 500
+        answer:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - body
+      - title
+    NullEnum:
+      enum:
+      - null
+    PasswordInputRequest:
+      type: object
+      properties:
+        current:
+          type: string
+          minLength: 1
+          maxLength: 128
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - current
+      - password
+    PatchedLicenseInputRequest:
+      type: object
+      properties:
+        seats:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        active:
+          type: boolean
+        plan:
+          type: string
+          minLength: 1
+          maxLength: 70
+        renewal:
+          type: string
+          format: date
+          nullable: true
+    PatchedProfileInputRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        notifications:
+          type: boolean
+        reduced_effects:
+          type: boolean
+    PatchedProgressInputRequest:
+      type: object
+      properties:
+        read:
+          type: boolean
+        bookmark:
+          type: boolean
+        notes:
+          type: string
+          maxLength: 8000
+        resume:
+          type: integer
+          maximum: 100
+          minimum: 0
+    QuizInputRequest:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            type: integer
+            maximum: 7
+            minimum: 0
+          maxItems: 30
+      required:
+      - answers
+    QuizResult:
+      type: object
+      properties:
+        correct:
+          type: integer
+        total:
+          type: integer
+        result:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuizResultDetail'
+      required:
+      - correct
+      - result
+      - total
+    QuizResultDetail:
+      type: object
+      properties:
+        correct:
+          type: boolean
+        explanation:
+          type: string
+      required:
+      - correct
+      - explanation
+    RoleEnum:
+      enum:
+      - founder
+      - dean
+      - teacher
+      - student
+      type: string
+      description: |-
+        * `founder` - founder
+        * `dean` - dean
+        * `teacher` - teacher
+        * `student` - student
+    SessionResponse:
+      type: object
+      properties:
+        csrf:
+          type: string
+        user:
+          allOf:
+          - $ref: '#/components/schemas/Identity'
+          nullable: true
+      required:
+      - csrf
+      - user
+    StatusEnum:
+      enum:
+      - active
+      - planned
+      type: string
+      description: |-
+        * `active` - active
+        * `planned` - planned
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
