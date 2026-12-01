@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "regions": ["pdx1"],
-  "git": { "deploymentEnabled": false },
+  "git": { "deploymentEnabled": true },
   "headers": [
     {
       "source": "/(.*)",
