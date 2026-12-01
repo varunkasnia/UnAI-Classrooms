@@ -317,6 +317,7 @@ export function SkyAuthPage({
                   <input
                     type="text"
                     id="loginSlug"
+                    aria-label="Institution slug"
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
                     placeholder="Institution slug (optional)"
@@ -333,6 +334,7 @@ export function SkyAuthPage({
                   <input
                     type="text"
                     id="loginName"
+                    aria-label="Username"
                     value={loginName}
                     onChange={(e) => setLoginName(e.target.value)}
                     placeholder="Username or email"
@@ -354,6 +356,7 @@ export function SkyAuthPage({
                   <input
                     type={showLoginPass ? "text" : "password"}
                     id="loginPassword"
+                    aria-label="Password"
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Password"
@@ -389,6 +392,7 @@ export function SkyAuthPage({
                     <input
                       type="text"
                       id="loginOtp"
+                      aria-label="Authenticator code, if enabled"
                       inputMode="numeric"
                       maxLength={6}
                       value={loginOtp}
@@ -548,6 +552,7 @@ export function SkyAuthPage({
                   <input
                     type="text"
                     id="signupCode"
+                    aria-label="Access code"
                     value={accessCode}
                     onChange={(e) => setAccessCode(e.target.value)}
                     placeholder="One-time access code"
@@ -570,6 +575,7 @@ export function SkyAuthPage({
                   <input
                     type={showSignupPass ? "text" : "password"}
                     id="signupPassword"
+                    aria-label="New password"
                     value={signupPassword}
                     onChange={(e) => setSignupPassword(e.target.value)}
                     placeholder="Create password (8+ chars)"

@@ -13,7 +13,7 @@ async function signIn(
   await page.getByLabel("Institution slug").fill(slug);
   await page.getByLabel("Username", { exact: true }).fill(username);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Get Started", exact: true }).click();
   await expect(page).toHaveURL(
     slug && username === "studentone" ? /catalog$/ : /studio$/,
   );
@@ -22,9 +22,9 @@ async function activate(page: Page, code: string, password: string) {
   await page.goto("/activate");
   await page.getByLabel("Access code").fill(code);
   await page.getByLabel("New password").fill(password);
-  await page.getByRole("button", { name: "Set password" }).click();
+  await page.getByRole("button", { name: "Create Account" }).click();
   await expect(
-    page.getByText("Your password is ready.", { exact: false }),
+    page.getByText("Account ready!", { exact: false }),
   ).toBeVisible();
 }
 async function code(page: Page) {
@@ -37,7 +37,7 @@ test("public navigation and layout at four widths", async ({ page }) => {
     await page.setViewportSize({ width, height: 970 });
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: "Robotics Engineering", exact: true }),
+      page.getByRole("heading", { name: /Build robots with Rovers/i }),
     ).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -48,6 +48,7 @@ test("public navigation and layout at four widths", async ({ page }) => {
         fullPage: true,
       });
   }
+  await page.goto("/catalog");
   await page.keyboard.press("Control+k");
   await page
     .getByRole("textbox", { name: "Search workspace destinations" })
@@ -87,7 +88,7 @@ test("founder, dean, teacher and student complete the studio journey", async ({
     ).toHaveCount(0);
     await founder.goto("/login");
     await expect(
-      founder.getByRole("heading", { name: "Sign in to PracticX" }),
+      founder.getByRole("heading", { name: "Sign in with email" }),
     ).toBeVisible();
     await expect(
       founder.getByLabel("Authenticator code, if enabled"),
