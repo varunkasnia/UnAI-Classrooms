@@ -16,11 +16,17 @@ const NAV_LINKS = [
 export function PublicHeader() {
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
+  const [showCta, setShowCta] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    const next = latest > 48;
-    if (next !== scrolled) setScrolled(next);
+    const nextScrolled = latest > 48;
+    const heroCta = document.getElementById("hero-cta-row");
+    const nextShowCta = heroCta
+      ? heroCta.getBoundingClientRect().bottom <= 0
+      : latest > 480;
+    if (nextScrolled !== scrolled) setScrolled(nextScrolled);
+    if (nextShowCta !== showCta) setShowCta(nextShowCta);
   });
 
   return (
@@ -28,12 +34,14 @@ export function PublicHeader() {
       <motion.nav
         aria-label="Primary navigation"
         className={`av-nav-bar ${scrolled ? "is-scrolled" : ""}`}
-        layout
+        animate={{
+          maxWidth: scrolled ? 820 : 1120,
+          paddingLeft: scrolled ? 20 : 12,
+          paddingRight: scrolled ? 10 : 12,
+        }}
         transition={{
-          type: "spring",
-          stiffness: 320,
-          damping: 32,
-          mass: 0.85,
+          duration: 0.36,
+          ease: [0.22, 1, 0.36, 1],
         }}
       >
         <div className="av-nav-left">
@@ -51,19 +59,21 @@ export function PublicHeader() {
         </div>
 
         <div className="av-nav-right">
-          <Link href="/login" className="av-nav-login">
-            Log in
-          </Link>
+          <motion.div layout="position" transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}>
+            <Link href="/login" className="av-nav-login">
+              Log in
+            </Link>
+          </motion.div>
 
           <AnimatePresence initial={false}>
-            {scrolled && (
+            {showCta && (
               <motion.div
                 key="nav-cta"
-                initial={{ opacity: 0, scale: 0.88, x: 6 }}
-                animate={{ opacity: 1, scale: 1, x: 0 }}
-                exit={{ opacity: 0, scale: 0.88, x: 6 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                style={{ display: "flex", alignItems: "center" }}
+                initial={{ opacity: 0, scale: 0.9, width: 0 }}
+                animate={{ opacity: 1, scale: 1, width: "auto" }}
+                exit={{ opacity: 0, scale: 0.9, width: 0 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                style={{ display: "flex", alignItems: "center", overflow: "visible" }}
               >
                 <GlossPillButton href="/signup" size="sm">
                   Start for free

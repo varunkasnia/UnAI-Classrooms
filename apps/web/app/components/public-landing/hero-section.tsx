@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -239,6 +240,7 @@ export function HeroSection() {
           </motion.p>
 
           <motion.div
+            id="hero-cta-row"
             className="av-hero-ctas"
             initial={
               prefersReduced
@@ -258,10 +260,25 @@ export function HeroSection() {
             </Link>
           </motion.div>
         </div>
+      </div>
 
-        {/* Live Animated Product Window */}
-        <motion.div
-          className="av-hero-bezel"
+      {/* Atmospheric Landscape Sky & Clouds Band behind the Dashboard Cutout (faded top & bottom) */}
+      <div className="av-hero-sky-band">
+        <div className="av-hero-sky-backdrop" aria-hidden="true">
+          <Image
+            src="/images/hero-sky-clouds.jpg"
+            alt=""
+            fill
+            priority
+            unoptimized
+            className="av-hero-sky-photo"
+          />
+        </div>
+
+        <div className="av-container av-hero-sky-inner">
+          {/* Live Animated Product Window */}
+          <motion.div
+            className="av-hero-bezel"
           initial={{ opacity: 0, y: 28, scale: 0.985 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.7, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
@@ -494,7 +511,10 @@ export function HeroSection() {
             </div>
           </div>
         </motion.div>
+        </div>
+      </div>
 
+      <div className="av-container">
         {/* Trusted Partner Strip */}
         <motion.div
           className="av-partners"

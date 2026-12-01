@@ -1,6 +1,10 @@
-import { SignupForm } from "../components/signup-form";
+import { Suspense } from "react";
+import { SkyAuthPage } from "../components/sky-auth-page";
 
 export default function Page() {
-  return <SignupForm />;
+  return (
+    <Suspense fallback={<p>Opening sign-up…</p>}>
+      <SkyAuthPage initialMode="signup" />
+    </Suspense>
+  );
 }
-

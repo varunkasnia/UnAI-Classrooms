@@ -4328,13 +4328,74 @@ svg {
   flex-wrap: wrap;
 }
 
+/* Atmospheric Sky & Clouds Band behind Dashboard Cutout (seamless top & bottom merge) */
+.av-hero-sky-band {
+  position: relative;
+  margin-top: 28px;
+  padding: 64px 0 72px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.av-hero-sky-band::before,
+.av-hero-sky-band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.av-hero-sky-band::before {
+  top: 0;
+  height: 150px;
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+}
+.av-hero-sky-band::after {
+  bottom: 0;
+  height: 160px;
+  background: linear-gradient(0deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+}
+.av-hero-sky-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 22%,
+    #000 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 22%,
+    #000 78%,
+    transparent 100%
+  );
+}
+.av-hero-sky-photo {
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.9;
+}
+.av-hero-sky-inner {
+  position: relative;
+  z-index: 3;
+}
+
 /* Hero Animated Dashboard Bezel */
 .av-hero-bezel {
-  margin-top: 64px;
-  background: #f3f4f6;
-  border: 1px solid #ececef;
+  background: rgba(245, 248, 253, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-radius: 30px;
   padding: 18px;
+  box-shadow:
+    0 28px 64px -22px rgba(74, 118, 168, 0.25),
+    0 8px 24px -8px rgba(74, 118, 168, 0.12);
 }
 .av-app-window {
   background: #ffffff;
@@ -6650,5 +6711,639 @@ svg {
   .av-marquee-track,
   .av-typing-dots i {
     animation: none;
+  }
+}
+
+/* Exact Reference Pricing Cards (Cards only, no page background override) */
+.bosoq-pricing-grid {
+  width: 100%;
+  max-width: 1044px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.bosoq-pcard {
+  position: relative;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 230, 240, 0.85);
+  box-shadow:
+    0 10px 30px -10px rgba(24, 33, 68, 0.06),
+    0 2px 6px rgba(24, 33, 68, 0.03);
+  display: flex;
+  flex-direction: column;
+  padding: 30px 26px 34px;
+}
+.bosoq-pcard-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.bosoq-pcard-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 270px;
+}
+.bosoq-pcard--individuals .bosoq-pcard-bg::before {
+  background: linear-gradient(
+    180deg,
+    #fdeae0 0%,
+    #fef2ec 45%,
+    #fffaf7 78%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+.bosoq-pcard--teams .bosoq-pcard-bg::before {
+  background: linear-gradient(
+    180deg,
+    #dfe5fe 0%,
+    #ebeffe 45%,
+    #f7f9ff 78%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+.bosoq-pcard--enterprise .bosoq-pcard-bg::before {
+  background: linear-gradient(
+    180deg,
+    #dff7fa 0%,
+    #ecfafc 45%,
+    #f7fdfe 78%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+.bosoq-pcard-pattern {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 250px;
+  display: block;
+}
+.bosoq-pcard--individuals .bosoq-pcard-pattern {
+  -webkit-mask-image: radial-gradient(ellipse 88% 92% at 78% 12%, #000 18%, transparent 82%);
+  mask-image: radial-gradient(ellipse 88% 92% at 78% 12%, #000 18%, transparent 82%);
+}
+.bosoq-pcard--teams .bosoq-pcard-pattern {
+  -webkit-mask-image: radial-gradient(ellipse 92% 95% at 68% 18%, #000 22%, transparent 84%);
+  mask-image: radial-gradient(ellipse 92% 95% at 68% 18%, #000 22%, transparent 84%);
+}
+.bosoq-pcard--enterprise .bosoq-pcard-pattern {
+  -webkit-mask-image: radial-gradient(ellipse 82% 88% at 88% 14%, #000 26%, transparent 80%);
+  mask-image: radial-gradient(ellipse 82% 88% at 88% 14%, #000 26%, transparent 80%);
+}
+.bosoq-pcard-badge {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  background: #17162b;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  padding: 8px 14px;
+  border-radius: 7px;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(23, 22, 43, 0.18);
+}
+.bosoq-pcard-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.bosoq-pcard-name {
+  font-size: 16.5px;
+  font-weight: 500;
+  color: #14171f;
+  letter-spacing: -0.015em;
+  margin-bottom: 24px;
+}
+.bosoq-pcard-starts {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 5px;
+}
+.bosoq-pcard-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+.bosoq-pcard-amount {
+  font-size: 36px;
+  font-weight: 600;
+  color: #0f1420;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+.bosoq-pcard-period {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4b5262;
+  letter-spacing: -0.01em;
+}
+.bosoq-pcard-desc {
+  font-size: 13px;
+  line-height: 1.56;
+  color: #3f4554;
+  min-height: 44px;
+  margin-bottom: 24px;
+}
+.bosoq-pcard-cta {
+  width: 100%;
+  height: 42px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
+}
+.bosoq-pcard-cta--outline {
+  background: #ffffff;
+  color: #14171f;
+  border: 1px solid #e2e5ee;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.bosoq-pcard-cta--outline:hover {
+  background: #f9fafc;
+  border-color: #cfd5e3;
+}
+.bosoq-pcard-cta--primary {
+  background: #6c7cc8;
+  color: #ffffff;
+  border: 1px solid #6070bd;
+  box-shadow: 0 2px 6px rgba(108, 124, 200, 0.28);
+}
+.bosoq-pcard-cta--primary:hover {
+  background: #5e6ebc;
+  border-color: #5363b2;
+}
+.bosoq-pcard-cta:active {
+  transform: translateY(0.5px);
+}
+.bosoq-pcard-divider {
+  height: 1px;
+  background: #eef0f5;
+  margin: 26px 0 22px;
+}
+.bosoq-pcard-ftitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1f2430;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+.bosoq-pcard-flist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bosoq-pcard-flist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #3f4554;
+}
+.bosoq-pcard-check {
+  width: 14px;
+  height: 14px;
+  margin-top: 2.5px;
+  flex-shrink: 0;
+  color: #2b303d;
+}
+@media (max-width: 920px) {
+  .bosoq-pricing-grid {
+    grid-template-columns: 1fr;
+    max-width: 400px;
+    gap: 28px;
+  }
+  .bosoq-pcard-desc {
+    min-height: auto;
+  }
+}
+
+/* ==========================================================================
+   Sky & Volumetric Clouds Glassmorphic Login / Sign-up Page
+   ========================================================================== */
+.sky-auth-page {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(16px, 3.6vh, 42px) 18px 18px;
+  position: relative;
+  overflow-x: hidden;
+  background: linear-gradient(
+    180deg,
+    #9fd3f3 0%,
+    #b6def6 24%,
+    #d1eaf9 52%,
+    #e5f2fb 78%,
+    #f2f7fc 100%
+  );
+}
+.sky-card-sizer {
+  overflow: hidden;
+}
+.sky-card-measure {
+  width: 100%;
+}
+.sky-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.sky-rings,
+.cloud-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sky-auth-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 392px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.sky-mode-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 20px -6px rgba(68, 114, 158, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  width: 216px;
+}
+.sky-mode-pill {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  height: calc(100% - 8px);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.08);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.sky-mode-switch[data-mode="signup"] .sky-mode-pill {
+  transform: translateX(100%);
+}
+.sky-mode-btn {
+  position: relative;
+  z-index: 1;
+  height: 32px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5b6677;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: color 0.18s ease;
+}
+.sky-mode-btn.is-active {
+  color: #111318;
+  font-weight: 600;
+}
+.sky-auth-card {
+  position: relative;
+  width: 100%;
+  border-radius: 26px;
+  padding: 24px 28px 20px;
+  background: linear-gradient(
+    180deg,
+    rgba(205, 239, 250, 0.92) 0%,
+    rgba(232, 247, 253, 0.94) 24%,
+    rgba(249, 252, 255, 0.97) 48%,
+    #ffffff 74%,
+    #ffffff 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 26px 56px -14px rgba(96, 130, 178, 0.22),
+    0 8px 22px -6px rgba(138, 128, 198, 0.14),
+    0 0 0 1px rgba(176, 212, 234, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  text-align: center;
+}
+.sky-auth-card::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -8px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(147, 206, 245, 0.28),
+    rgba(176, 152, 235, 0.26),
+    rgba(147, 206, 245, 0.25)
+  );
+  filter: blur(12px);
+  z-index: -1;
+  pointer-events: none;
+}
+.sky-icon-badge {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f9fc 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 10px 24px -6px rgba(29, 64, 98, 0.14),
+    0 3px 8px -2px rgba(29, 64, 98, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #15181e;
+}
+.sky-card-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #111318;
+  margin-bottom: 5px;
+}
+.sky-card-subtitle {
+  font-size: 13px;
+  line-height: 1.44;
+  color: #6b7280;
+  max-width: 282px;
+  margin: 0 auto 16px;
+  font-weight: 400;
+}
+.sky-auth-view {
+  animation: skyViewFade 0.22s ease;
+}
+@keyframes skyViewFade {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.sky-auth-form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.sky-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #eff1f5;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  height: 40px;
+  padding: 0 13px;
+  margin-bottom: 9px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.sky-input-group:focus-within {
+  background: #f6f8fb;
+  border-color: rgba(114, 159, 207, 0.55);
+  box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.25);
+}
+.sky-input-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #7c8390;
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sky-input-group input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #181c24;
+}
+.sky-input-group input::placeholder {
+  color: #8b929e;
+  font-weight: 400;
+}
+.sky-toggle-pass {
+  background: none;
+  border: none;
+  padding: 4px;
+  margin-left: 6px;
+  cursor: pointer;
+  color: #7c8390;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: color 0.15s ease;
+}
+.sky-toggle-pass:hover {
+  color: #3f4654;
+}
+.sky-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -1px;
+  margin-bottom: 12px;
+}
+.sky-forgot-link {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #2d3139;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease;
+}
+.sky-forgot-link:hover {
+  color: #0f1116;
+  text-decoration: underline;
+}
+.sky-terms-row {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #7c8390;
+  text-align: center;
+}
+.sky-terms-row a {
+  color: #2d3139;
+  font-weight: 500;
+  text-decoration: none;
+}
+.sky-terms-row a:hover {
+  text-decoration: underline;
+}
+.sky-submit-btn {
+  width: 100%;
+  height: 40px;
+  border: 1px solid #17191f;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #343740 0%, #1d1f26 52%, #13151a 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    0 6px 14px -4px rgba(17, 19, 24, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: filter 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+}
+.sky-submit-btn:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    0 8px 18px -4px rgba(17, 19, 24, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.sky-submit-btn:active {
+  transform: translateY(1px);
+}
+.sky-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.sky-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 12px;
+}
+.sky-divider-dots {
+  flex: 1;
+  height: 2px;
+  background-image: radial-gradient(circle, #cfd4dd 1px, transparent 1px);
+  background-size: 9px 2px;
+  background-repeat: repeat-x;
+  background-position: left center;
+}
+.sky-divider-text {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #7c8390;
+  white-space: nowrap;
+}
+.sky-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.sky-social-btn {
+  height: 38px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid #eef0f5;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.045);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.12s ease;
+}
+.sky-social-btn:hover {
+  background: #f9fafc;
+  border-color: #dde2ec;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+}
+.sky-social-btn:active {
+  transform: translateY(1px);
+}
+.sky-switch-footer {
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: #6b7280;
+}
+.sky-switch-link {
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #181c24;
+  cursor: pointer;
+  margin-left: 4px;
+  padding: 0;
+}
+.sky-switch-link:hover {
+  text-decoration: underline;
+}
+.sky-toast {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: #eef6ff;
+  color: #1d4ed8;
+  border: 1px solid #dbeafe;
+  animation: skyViewFade 0.18s ease;
+}
+.sky-toast.is-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fee2e2;
+}
+@media (max-width: 440px) {
+  .sky-auth-card {
+    padding: 30px 22px 24px;
+    border-radius: 24px;
   }
 }

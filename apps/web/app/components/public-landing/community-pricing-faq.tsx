@@ -213,7 +213,6 @@ const FAQ_GROUPS = [
 ] as const;
 
 export function CommunityPricingFaq() {
-  const [yearly, setYearly] = useState(true);
   const [openKey, setOpenKey] = useState<string>("0-0");
 
   return (
@@ -342,7 +341,7 @@ export function CommunityPricingFaq() {
         </div>
       </section>
 
-      {/* 9. Animated Pricing Section */}
+      {/* 9. Pricing Section (Exact Reference Cards) */}
       <section id="pricing" className="av-section">
         <div className="av-container">
           <motion.div
@@ -358,120 +357,187 @@ export function CommunityPricingFaq() {
               Start building free in Chapter 01. Scale seamlessly to full
               classrooms and university departments.
             </p>
-
-            {/* Monthly / Yearly Animated Pill Toggle */}
-            <div className="av-billing-toggle" role="group" aria-label="Billing interval">
-              <button
-                type="button"
-                className={`av-billing-opt ${!yearly ? "is-active" : ""}`}
-                onClick={() => setYearly(false)}
-              >
-                {!yearly && (
-                  <motion.span
-                    layoutId="billing-thumb"
-                    className="av-billing-thumb"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
-                )}
-                <span>Monthly</span>
-              </button>
-              <button
-                type="button"
-                className={`av-billing-opt ${yearly ? "is-active" : ""}`}
-                onClick={() => setYearly(true)}
-              >
-                {yearly && (
-                  <motion.span
-                    layoutId="billing-thumb"
-                    className="av-billing-thumb"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
-                )}
-                <span>
-                  Yearly <em className="av-save-badge">-20%</em>
-                </span>
-              </button>
-            </div>
           </motion.div>
 
-          <div className="av-pricing-grid">
-            {PRICING_TIERS.map((tier, idx) => {
-              const price = yearly ? tier.yearly : tier.monthly;
-              return (
-                <motion.article
-                  key={tier.name}
-                  className={`av-price-card ${tier.dark ? "is-dark" : ""}`}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5, delay: idx * 0.08 }}
-                >
-                  <div className="av-price-top">
-                    <div className="av-price-title-row">
-                      <h3>{tier.name}</h3>
-                      {tier.popular && (
-                        <span className="av-popular-pill">Most teams pick this</span>
-                      )}
-                    </div>
-                    <p>{tier.desc}</p>
-                  </div>
+          <div className="bosoq-pricing-grid" aria-label="Pricing plans">
+            {/* Card 1: Individuals */}
+            <section className="bosoq-pcard bosoq-pcard--individuals">
+              <div className="bosoq-pcard-bg" aria-hidden="true">
+                <svg className="bosoq-pcard-pattern" xmlns="http://www.w3.org/2000/svg" width="100%" height="250">
+                  <defs>
+                    <pattern id="brick-pattern" width="44" height="32" patternUnits="userSpaceOnUse">
+                      <path
+                        d="M0 0 H44 M0 16 H44 M0 0 V16 M22 16 V32"
+                        fill="none"
+                        stroke="#e8c3b0"
+                        strokeOpacity="0.34"
+                        strokeWidth="1"
+                      />
+                      <rect x="1" y="1" width="42" height="14" fill="#ffffff" fillOpacity="0.16" />
+                      <rect x="23" y="17" width="20" height="14" fill="#ffffff" fillOpacity="0.22" />
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#brick-pattern)" />
+                </svg>
+              </div>
 
-                  <div className="av-price-amount">
-                    <div className="av-price-num-wrap">
-                      <AnimatePresence mode="wait">
-                        <motion.strong
-                          key={`${tier.name}-${price}`}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -10 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          ${price}
-                        </motion.strong>
-                      </AnimatePresence>
-                      <span>/ month</span>
-                    </div>
-                    <small>
-                      {price === 0
-                        ? "Free forever for individual learners"
-                        : yearly
-                          ? `Billed $${price * 12} a year`
-                          : "Billed monthly, cancel anytime"}
-                    </small>
-                  </div>
+              <div className="bosoq-pcard-content">
+                <h3 className="bosoq-pcard-name">Individuals</h3>
+                <div className="bosoq-pcard-starts">Starts at</div>
+                <div className="bosoq-pcard-price-row">
+                  <span className="bosoq-pcard-amount">$0</span>
+                  <span className="bosoq-pcard-period">per month/user</span>
+                </div>
+                <p className="bosoq-pcard-desc">
+                  Good for individuals who are just starting out and simply want the essentials.
+                </p>
+                <Link href="/signup" className="bosoq-pcard-cta bosoq-pcard-cta--outline">
+                  Get started
+                </Link>
 
-                  <div className="av-price-engines">
-                    {tier.engines.map((k) => (
-                      <ModuleIconTile key={k} kind={k} size="xs" />
-                    ))}
-                    <span>{tier.enginesLabel}</span>
-                  </div>
+                <div className="bosoq-pcard-divider" />
 
-                  <Link
-                    href={tier.ctaHref}
-                    className={`av-price-cta ${tier.dark ? "is-blue" : ""}`}
-                  >
-                    {tier.ctaLabel}
-                  </Link>
+                <h4 className="bosoq-pcard-ftitle">Free, forever</h4>
+                <ul className="bosoq-pcard-flist">
+                  {[
+                    "1 user",
+                    "Unlimited calendars",
+                    "Unlimited event types",
+                    "Workflows",
+                    "Integrate with your favorite apps",
+                    "Accept payments via Stripe",
+                  ].map((feat) => (
+                    <li key={feat}>
+                      <svg className="bosoq-pcard-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3.2 8.4 6.5 11.7 13 4.5" />
+                      </svg>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
 
-                  <div className="av-price-divider" />
+            {/* Card 2: Teams */}
+            <section className="bosoq-pcard bosoq-pcard--teams">
+              <div className="bosoq-pcard-badge">30 days free trial</div>
 
-                  <span className="av-price-inc-label">
-                    {tier.includesHeading}
-                  </span>
-                  <ul className="av-price-list">
-                    {tier.features.map((f) => (
-                      <li key={f}>
-                        <span className="av-price-chk">
-                          <Check size={11} strokeWidth={3} />
-                        </span>
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </motion.article>
-              );
-            })}
+              <div className="bosoq-pcard-bg" aria-hidden="true">
+                <svg className="bosoq-pcard-pattern" xmlns="http://www.w3.org/2000/svg" width="100%" height="250">
+                  <defs>
+                    <pattern id="dots-pattern" width="36" height="36" patternUnits="userSpaceOnUse">
+                      <circle cx="6" cy="6" r="1.4" fill="#9eaaf0" fillOpacity="0.4" />
+                      <circle cx="24" cy="6" r="1.3" fill="#ffffff" fillOpacity="0.85" />
+                      <circle cx="15" cy="15" r="1.1" fill="#8f9de8" fillOpacity="0.3" />
+                      <circle cx="33" cy="15" r="1.5" fill="#a7b3f3" fillOpacity="0.45" />
+                      <circle cx="6" cy="24" r="1.4" fill="#ffffff" fillOpacity="0.8" />
+                      <circle cx="24" cy="24" r="1.3" fill="#95a3eb" fillOpacity="0.38" />
+                      <circle cx="15" cy="33" r="1.4" fill="#ffffff" fillOpacity="0.7" />
+                      <circle cx="33" cy="33" r="1.1" fill="#8f9de8" fillOpacity="0.32" />
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#dots-pattern)" />
+                </svg>
+              </div>
+
+              <div className="bosoq-pcard-content">
+                <h3 className="bosoq-pcard-name">Teams</h3>
+                <div className="bosoq-pcard-starts">Starts at</div>
+                <div className="bosoq-pcard-price-row">
+                  <span className="bosoq-pcard-amount">$12</span>
+                  <span className="bosoq-pcard-period">per month/user</span>
+                </div>
+                <p className="bosoq-pcard-desc">
+                  Highly recommended for small teams who seek to upgrade their time &amp; perform.
+                </p>
+                <Link href="/signup" className="bosoq-pcard-cta bosoq-pcard-cta--primary">
+                  Get started
+                </Link>
+
+                <div className="bosoq-pcard-divider" />
+
+                <h4 className="bosoq-pcard-ftitle">Free plan features, plus:</h4>
+                <ul className="bosoq-pcard-flist">
+                  {[
+                    "1 team",
+                    "Schedule meetings as a team",
+                    "Round-Robin, Fixed Round-Robin",
+                    "Collective Events",
+                    "Advanced Routing Forms",
+                    "Team Workflows",
+                  ].map((feat) => (
+                    <li key={feat}>
+                      <svg className="bosoq-pcard-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3.2 8.4 6.5 11.7 13 4.5" />
+                      </svg>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            {/* Card 3: Enterprise */}
+            <section className="bosoq-pcard bosoq-pcard--enterprise">
+              <div className="bosoq-pcard-bg" aria-hidden="true">
+                <svg className="bosoq-pcard-pattern" xmlns="http://www.w3.org/2000/svg" width="100%" height="250">
+                  <defs>
+                    <pattern id="maze-pattern" width="48" height="48" patternUnits="userSpaceOnUse">
+                      <path
+                        d="M0 0 H48 V48 H0 Z
+                           M0 12 H12 V24 H24 V12 H36 V36 H12 V48
+                           M24 0 V12
+                           M36 0 V6 H42 V24 H36
+                           M12 36 H0
+                           M24 24 V36
+                           M36 36 V48"
+                        fill="none"
+                        stroke="#9fd6de"
+                        strokeOpacity="0.42"
+                        strokeWidth="1.15"
+                      />
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#maze-pattern)" />
+                </svg>
+              </div>
+
+              <div className="bosoq-pcard-content">
+                <h3 className="bosoq-pcard-name">Enterprise</h3>
+                <div className="bosoq-pcard-starts">Starts at</div>
+                <div className="bosoq-pcard-price-row">
+                  <span className="bosoq-pcard-amount">$15k</span>
+                  <span className="bosoq-pcard-period">per year</span>
+                </div>
+                <p className="bosoq-pcard-desc">
+                  Robust scheduling for larger teams looking to have more control, privacy &amp; security.
+                </p>
+                <Link href="/request-demo" className="bosoq-pcard-cta bosoq-pcard-cta--outline">
+                  Contact us
+                </Link>
+
+                <div className="bosoq-pcard-divider" />
+
+                <h4 className="bosoq-pcard-ftitle">Organization plan features, plus:</h4>
+                <ul className="bosoq-pcard-flist">
+                  {[
+                    "1 parent team and unlimited sub-teams",
+                    "Organization workflows",
+                    "Insights - analyze your booking data",
+                    "Active directory sync",
+                    "24/7 Email, Chat and Phone support",
+                    "Sync your HRIS tools",
+                  ].map((feat) => (
+                    <li key={feat}>
+                      <svg className="bosoq-pcard-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3.2 8.4 6.5 11.7 13 4.5" />
+                      </svg>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
           </div>
         </div>
       </section>
