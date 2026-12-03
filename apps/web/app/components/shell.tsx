@@ -1,26 +1,24 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Activity,
-  Award,
-  Bell,
   BookOpen,
-  Boxes,
-  Building2,
-  CheckCircle2,
   ChevronDown,
-  ChevronRight,
-  ClipboardCheck,
+  ChevronsUpDown,
+  Compass,
   FlaskConical,
-  Home,
-  Layers,
+  FolderKanban,
+  Headphones,
   LogIn,
   Menu,
+  Moon,
+  PanelLeft,
+  Route,
   Search,
   Settings,
+  Sun,
+  UserCircle2,
   Users,
   X,
 } from "lucide-react";
@@ -33,6 +31,7 @@ import {
 } from "react";
 import { api, session } from "../api";
 import { BosoqLogo } from "./bosoq-logo";
+import { BosoqEyesMark } from "./public-landing/brand-icons";
 
 export const brand = process.env.NEXT_PUBLIC_BRAND_NAME || "BOSOQ";
 
@@ -69,12 +68,16 @@ export function Shell({ children }: { children: ReactNode }) {
       : null);
 
   const [navOpen, setNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [dark, setDark] = useState(false);
+  const [inlineSearchOpen, setInlineSearchOpen] = useState(false);
+  const [navFilter, setNavFilter] = useState("");
   const [accountOpen, setAccountOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [logoutError, setLogoutError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
+  const sidebarSearchRef = useRef<HTMLInputElement>(null);
 
   const privateRole = user && user.role !== "student";
   const isLoggedIn = Boolean(user);
@@ -83,63 +86,50 @@ export function Shell({ children }: { children: ReactNode }) {
     path === "/login" || path === "/activate" || path === "/signup";
   const isChromeHidden = isPublicLanding || isStandaloneAuth;
 
-  const primaryNav = privateRole
-    ? [
-        { name: "Dashboard", href: "/studio", icon: Home },
-        { name: "Learn", href: "/catalog", icon: BookOpen },
-        ...(user?.role === "founder"
-          ? [
-              {
-                name: "Institutions",
-                href: "/studio#institutions",
-                icon: Building2,
-              },
-              { name: "Authoring", href: "/studio#author", icon: Boxes },
-            ]
-          : [
-              {
-                name: "Organization",
-                href: "/studio#organization",
-                icon: Building2,
-              },
-              {
-                name: "Cohort Outcomes",
-                href: "/studio#outcomes",
-                icon: Activity,
-              },
-            ]),
-        ...(user?.role === "teacher"
-          ? [{ name: "Projects", href: "/submissions", icon: ClipboardCheck }]
-          : []),
-      ]
-    : [
-        { name: "Dashboard", href: "/", icon: Home },
-        { name: "Learn", href: user ? "/learn/1" : "/catalog", icon: BookOpen },
-        {
-          name: "Labs",
-          href: user ? "/lab" : "/catalog#workshop",
-          icon: FlaskConical,
-        },
-        {
-          name: "Projects",
-          href: user ? "/submissions" : "/catalog#chapter-01",
-          icon: Layers,
-        },
-        { name: "Community", href: "/catalog", icon: Users },
-      ];
+  const withPreview = (href: string) =>
+    previewUser && !href.includes("?") ? `${href}?preview=logged-in` : href;
 
-  const secondaryNav = !privateRole
-    ? [
-        {
-          name: "Certificates",
-          href: user ? "/submissions" : "/catalog",
-          icon: Award,
-          key: "certificates",
-        },
-      ]
-    : [];
+  const profileHref = user ? withPreview("/profile") : "/login";
 
-  const allNav = [...primaryNav, ...secondaryNav];
+  const primaryNav: {
+    name: string;
+    description: string;
+    href: string;
+    icon: typeof Compass;
+    badge?: string;
+  }[] = [
+    {
+      name: "Explore",
+      description: "Explore robotics topics, technologies and courses",
+      href: privateRole ? "/studio" : withPreview("/"),
+      icon: Compass,
+      badge: "15",
+    },
+    {
+      name: "Learning Paths",
+      description: "Beginner, Intermediate, Advanced and Physical AI paths",
+      href: withPreview("/catalog"),
+      icon: Route,
+    },
+    {
+      name: "Labs",
+      description: "3D Builder, Circuit Lab, Coding Lab and Simulation Lab",
+      href: user ? "/lab" : "/catalog#workshop",
+      icon: FlaskConical,
+    },
+    {
+      name: "Projects",
+      description: "Guided builds, real-world robotics projects and showcases",
+      href: user ? withPreview("/submissions") : "/catalog",
+      icon: FolderKanban,
+    },
+    {
+      name: "Community",
+      description: "Discussions, shared builds, challenges and leaderboards",
+      href: withPreview("/community"),
+      icon: Users,
+    },
+  ];
 
   useEffect(() => {
     if (isChromeHidden) return;
@@ -148,26 +138,21 @@ export function Shell({ children }: { children: ReactNode }) {
         event.preventDefault();
         dialog.current?.showModal();
       }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        setInlineSearchOpen(true);
+        setCollapsed(false);
+        window.setTimeout(() => sidebarSearchRef.current?.focus(), 40);
+      }
       if (event.key === "Escape") {
         setAccountOpen(false);
-        setNotifOpen(false);
-      }
-    }
-    function onOutside(event: MouseEvent) {
-      if (
-        actionsRef.current &&
-        !actionsRef.current.contains(event.target as Node)
-      ) {
-        setAccountOpen(false);
-        setNotifOpen(false);
+        setWorkspaceOpen(false);
+        setInlineSearchOpen(false);
+        setNavFilter("");
       }
     }
     window.addEventListener("keydown", open);
-    document.addEventListener("mousedown", onOutside);
-    return () => {
-      window.removeEventListener("keydown", open);
-      document.removeEventListener("mousedown", onOutside);
-    };
+    return () => window.removeEventListener("keydown", open);
   }, [isChromeHidden]);
 
   // Logged-out visitors on "/" and standalone auth routes (/login, /signup, /activate) render without workspace sidebar/header chrome.
@@ -175,13 +160,48 @@ export function Shell({ children }: { children: ReactNode }) {
     return <>{children}</>;
   }
 
-  const navList = allNav.filter((n) =>
-    n.name.toLowerCase().includes(search.toLowerCase()),
+  const visibleSidebarNav = navFilter.trim()
+    ? primaryNav.filter(
+        (n) =>
+          n.name.toLowerCase().includes(navFilter.trim().toLowerCase()) ||
+          n.description.toLowerCase().includes(navFilter.trim().toLowerCase()),
+      )
+    : primaryNav;
+
+  const dialogNavList = [
+    ...primaryNav,
+    {
+      name: "Profile",
+      description: "Your BOSOQ builder profile, streak & telemetry",
+      href: profileHref,
+      icon: UserCircle2,
+    },
+    {
+      name: "Course catalogue",
+      description: "All 15 chapters of Robotics Engineering",
+      href: "/catalog",
+      icon: BookOpen,
+    },
+    ...(privateRole
+      ? [
+          {
+            name: "Studio management",
+            description: "Institution, cohort & grading studio",
+            href: "/studio",
+            icon: Settings,
+          },
+        ]
+      : []),
+  ].filter(
+    (n) =>
+      n.name.toLowerCase().includes(search.toLowerCase()) ||
+      n.description.toLowerCase().includes(search.toLowerCase()),
   );
 
   async function logout() {
     if (previewUser) {
       setAccountOpen(false);
+      setWorkspaceOpen(false);
       router.replace("/");
       return;
     }
@@ -192,222 +212,313 @@ export function Shell({ children }: { children: ReactNode }) {
     }
     cache.clear();
     setAccountOpen(false);
+    setWorkspaceOpen(false);
     router.replace("/");
     router.refresh();
   }
 
   return (
-    <div className={"shell " + (isLoggedIn ? "shell-bosoq" : "")}>
+    <div
+      className={
+        "bui-shell" +
+        (collapsed ? " is-collapsed" : "") +
+        (dark ? " bui-dark" : "")
+      }
+    >
       {navOpen && (
         <button
-          className="nav-shade"
+          type="button"
+          className="bui-nav-shade"
           aria-label="Close navigation"
           onClick={() => setNavOpen(false)}
         />
       )}
-      <aside className={"sidebar " + (navOpen ? "sidebar-open" : "")}>
-        <Link
-          href={previewUser ? "/?preview=logged-in" : "/"}
-          className="brand bosoq-brand"
-          onClick={() => setNavOpen(false)}
-        >
-          <BosoqLogo height={24} />
-        </Link>
-        <nav aria-label="Workspace" className="sidebar-nav">
-          {primaryNav.map((item) => {
+
+      {/* BoardUI Floating Rounded Sidebar */}
+      <aside className={"bui-sidebar" + (navOpen ? " is-open" : "")}>
+        {/* Top User Selector + Collapse Toggle */}
+        <div className="bui-sb-top">
+          {user ? (
+            <div className="bui-sb-user-wrap">
+              <button
+                type="button"
+                className={
+                  "bui-sb-user-btn" + (path === "/profile" ? " is-profile-active" : "")
+                }
+                aria-expanded={accountOpen}
+                onClick={() => {
+                  setAccountOpen((o) => !o);
+                  setWorkspaceOpen(false);
+                }}
+              >
+                <span className="bui-sb-avatar">{initials(user.name)}</span>
+                {!collapsed && (
+                  <>
+                    <span className="bui-sb-username">{user.name}</span>
+                    <ChevronsUpDown
+                      size={14}
+                      className="bui-sb-chev"
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
+              </button>
+              {accountOpen && (
+                <div className="bui-sb-popover" role="menu">
+                  <div className="bui-sb-pop-head">
+                    <strong>{user.name}</strong>
+                    <span>{user.role} account</span>
+                  </div>
+                  <Link
+                    href={profileHref}
+                    role="menuitem"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      setNavOpen(false);
+                    }}
+                  >
+                    <UserCircle2 size={14} aria-hidden="true" />
+                    <span>My Profile</span>
+                  </Link>
+                  <Link
+                    href="/settings"
+                    role="menuitem"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      setNavOpen(false);
+                    }}
+                  >
+                    <Settings size={14} aria-hidden="true" />
+                    <span>Account settings</span>
+                  </Link>
+                  <Link
+                    href="/privacy"
+                    role="menuitem"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      setNavOpen(false);
+                    }}
+                  >
+                    <Headphones size={14} aria-hidden="true" />
+                    <span>Support &amp; privacy</span>
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="is-danger"
+                    onClick={() =>
+                      void logout().catch((e: Error) =>
+                        setLogoutError(e.message),
+                      )
+                    }
+                  >
+                    Sign out
+                  </button>
+                  {logoutError && <span role="alert">{logoutError}</span>}
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link href="/" className="bui-sb-brand" onClick={() => setNavOpen(false)}>
+              <BosoqLogo height={20} />
+            </Link>
+          )}
+
+          <button
+            type="button"
+            className="bui-sb-collapse-btn"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => {
+              setCollapsed((c) => !c);
+              setInlineSearchOpen(false);
+            }}
+          >
+            <PanelLeft size={16} />
+          </button>
+        </div>
+
+        {/* Inline Quick Search (expands right inside sidebar like BoardUI) */}
+        {!collapsed ? (
+          inlineSearchOpen ? (
+            <div className="bui-sb-search is-editing">
+              <Search size={15} aria-hidden="true" />
+              <input
+                ref={sidebarSearchRef}
+                type="text"
+                placeholder="Search navigation..."
+                value={navFilter}
+                onChange={(e) => setNavFilter(e.target.value)}
+                aria-label="Filter navigation"
+              />
+              <button
+                type="button"
+                className="bui-sb-search-clear"
+                aria-label="Clear navigation search"
+                onClick={() => {
+                  setNavFilter("");
+                  setInlineSearchOpen(false);
+                }}
+              >
+                <X size={13} />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="bui-sb-search"
+              onClick={() => {
+                setInlineSearchOpen(true);
+                window.setTimeout(() => sidebarSearchRef.current?.focus(), 30);
+              }}
+            >
+              <Search size={15} aria-hidden="true" />
+              <span>Quick Search</span>
+              <kbd>⌘L</kbd>
+            </button>
+          )
+        ) : (
+          <button
+            type="button"
+            className="bui-sb-search is-icon-only"
+            aria-label="Quick search"
+            onClick={() => dialog.current?.showModal()}
+          >
+            <Search size={16} />
+          </button>
+        )}
+
+        {/* Primary Navigation Links */}
+        <nav aria-label="Workspace" className="bui-sb-nav">
+          {visibleSidebarNav.map((item) => {
             const Icon = item.icon;
+            const cleanHref = item.href.split("?")[0].split("#")[0];
             const active =
-              item.href === "/"
+              cleanHref === "/"
                 ? path === "/"
-                : path.startsWith(item.href.split("#")[0]);
+                : path === cleanHref ||
+                  (cleanHref !== "/submissions" && path.startsWith(cleanHref));
             return (
               <Link
-                key={item.href + item.name}
+                key={item.name}
                 href={item.href}
-                className={active ? "nav-link selected" : "nav-link"}
-                onClick={() => setNavOpen(false)}
+                className={"bui-sb-link" + (active ? " is-active" : "")}
                 aria-current={active ? "page" : undefined}
-              >
-                <Icon size={18} strokeWidth={active ? 2.25 : 1.85} />
-                <span>{item.name}</span>
-              </Link>
-            );
-          })}
-          {secondaryNav.length > 0 && <div className="sidebar-divider" />}
-          {secondaryNav.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.key}
-                href={item.href}
-                className="nav-link"
+                title={item.description}
                 onClick={() => setNavOpen(false)}
               >
-                <Icon size={18} strokeWidth={1.85} />
-                <span>{item.name}</span>
+                <Icon size={17} strokeWidth={active ? 2.1 : 1.8} />
+                {!collapsed && <span className="bui-sb-label">{item.name}</span>}
+                {!collapsed && item.badge && (
+                  <span className="bui-sb-badge">{item.badge}</span>
+                )}
               </Link>
             );
           })}
         </nav>
-        <div className="sidebar-bottom">
-          <Link
-            href={user ? "/lab" : "/login?next=/lab"}
-            className="sidebar-promo-card"
-            onClick={() => setNavOpen(false)}
+
+        {/* Bottom Utility Stack: Theme Switcher + Workspace Switcher */}
+        <div className="bui-sb-bottom">
+          <div
+            className="bui-theme-switch"
+            role="group"
+            aria-label="Color theme"
           >
-            <Image
-              src="/images/promo-arm.jpg"
-              alt="Articulated robotic arm"
-              fill
-              className="promo-bg-img"
-              unoptimized
-            />
-            <div className="promo-scrim" aria-hidden="true" />
-            <div className="promo-copy">
-              <div>
-                <strong>Build. Code. Test.</strong>
-                <span>Hands-on robotics in your browser.</span>
-              </div>
-              <span className="promo-arrow" aria-hidden="true">
-                <ChevronRight size={15} />
-              </span>
-            </div>
-          </Link>
-          {user && (
-            <Link
-              href="/settings"
-              className="sidebar-profile-card"
-              onClick={() => setNavOpen(false)}
-            >
-              <span className="avatar bosoq-avatar-sm">
-                {initials(user.name)}
-              </span>
-              <div className="sidebar-profile-meta">
-                <strong>{user.name}</strong>
-                <span>{user.role} workspace</span>
-              </div>
-              <Settings size={15} className="sidebar-profile-icon" aria-hidden="true" />
-            </Link>
-          )}
-        </div>
-      </aside>
-      <div className="page-column">
-        <header className="topbar">
-          <div className="topbar-left">
             <button
-              aria-label="Open navigation"
-              className="icon-button nav-toggle"
-              onClick={() => setNavOpen(true)}
+              type="button"
+              className={!dark ? "bui-theme-btn is-active" : "bui-theme-btn"}
+              aria-label="Light theme"
+              aria-pressed={!dark}
+              onClick={() => setDark(false)}
             >
-              <Menu size={22} />
+              <Sun size={15} />
             </button>
-            <Link
-              href={previewUser ? "/?preview=logged-in" : "/"}
-              className="mobile-brand-logo"
-              aria-label="BOSOQ home"
+            <button
+              type="button"
+              className={dark ? "bui-theme-btn is-active" : "bui-theme-btn"}
+              aria-label="Dark theme"
+              aria-pressed={dark}
+              onClick={() => setDark(true)}
             >
-              <BosoqLogo height={20} />
-            </Link>
+              <Moon size={15} />
+            </button>
           </div>
-          <button
-            className="search-trigger bosoq-search"
-            onClick={() => dialog.current?.showModal()}
-          >
-            <Search size={16} />
-            <span>Search for labs, topics, or projects...</span>
-            <kbd>Ctrl K</kbd>
-          </button>
-          <div className="top-actions" ref={actionsRef}>
-            {user && (
-              <div className="notif-wrap">
+
+          <div className="bui-ws-wrap">
+            {user ? (
+              <>
                 <button
                   type="button"
-                  className="icon-button notif-btn"
-                  aria-label="Notifications"
-                  aria-expanded={notifOpen}
-                  aria-haspopup="menu"
+                  className="bui-ws-card"
+                  aria-expanded={workspaceOpen}
                   onClick={() => {
-                    setNotifOpen((o) => !o);
+                    setWorkspaceOpen((o) => !o);
                     setAccountOpen(false);
                   }}
                 >
-                  <Bell size={19} />
-                  <span className="notif-dot" aria-hidden="true" />
+                  <span className="bui-ws-icon" aria-hidden="true">
+                    <BosoqEyesMark size={16} color="#ffffff" />
+                  </span>
+                  {!collapsed && (
+                    <>
+                      <div className="bui-ws-meta">
+                        <strong>BOSOQ Lab</strong>
+                        <span>{user.role}@bosoq.edu</span>
+                      </div>
+                      <ChevronDown
+                        size={14}
+                        className="bui-ws-chev"
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
                 </button>
-                {notifOpen && (
-                  <div className="notif-menu" role="menu" aria-label="Workspace notifications">
-                    <div className="notif-menu-head">
-                      <strong>Notifications</strong>
-                      <span>Live status</span>
-                    </div>
+                {workspaceOpen && (
+                  <div className="bui-sb-popover is-up" role="menu">
+                    <Link
+                      href={profileHref}
+                      role="menuitem"
+                      onClick={() => {
+                        setWorkspaceOpen(false);
+                        setNavOpen(false);
+                      }}
+                    >
+                      My Profile
+                    </Link>
+                    <Link
+                      href={withPreview("/catalog")}
+                      role="menuitem"
+                      onClick={() => {
+                        setWorkspaceOpen(false);
+                        setNavOpen(false);
+                      }}
+                    >
+                      15-Chapter Roadmap
+                    </Link>
                     <Link
                       href="/lab"
                       role="menuitem"
-                      className="notif-item"
-                      onClick={() => setNotifOpen(false)}
+                      onClick={() => {
+                        setWorkspaceOpen(false);
+                        setNavOpen(false);
+                      }}
                     >
-                      <FlaskConical size={16} className="notif-item-icon" />
-                      <div>
-                        <strong>Chapter 01 Lab Active</strong>
-                        <span>Resume wiring and run deterministic verification.</span>
-                      </div>
+                      Launch Ch. 01 Lab
                     </Link>
-                    <Link
-                      href="/submissions"
-                      role="menuitem"
-                      className="notif-item"
-                      onClick={() => setNotifOpen(false)}
-                    >
-                      <CheckCircle2 size={16} className="notif-item-icon" />
-                      <div>
-                        <strong>Submissions &amp; Feedback</strong>
-                        <span>Review your verified experiment attempts.</span>
-                      </div>
-                    </Link>
-                  </div>
-                )}
-              </div>
-            )}
-            {user ? (
-              <div className="account">
-                <button
-                  className="account-trigger"
-                  onClick={() => {
-                    setAccountOpen((o) => !o);
-                    setNotifOpen(false);
-                  }}
-                  aria-expanded={accountOpen}
-                  aria-haspopup="menu"
-                  aria-label="Account menu"
-                >
-                  <span className="avatar bosoq-avatar">
-                    {initials(user.name)}
-                  </span>
-                  <ChevronDown size={15} />
-                </button>
-                {accountOpen && (
-                  <div className="account-menu" role="menu">
-                    <div className="account-menu-head">
-                      <strong>{user.name}</strong>
-                      <small>{user.role}</small>
-                    </div>
                     <Link
                       href="/settings"
                       role="menuitem"
-                      onClick={() => setAccountOpen(false)}
+                      onClick={() => {
+                        setWorkspaceOpen(false);
+                        setNavOpen(false);
+                      }}
                     >
-                      Profile settings
-                    </Link>
-                    <Link
-                      href="/privacy"
-                      role="menuitem"
-                      onClick={() => setAccountOpen(false)}
-                    >
-                      Help &amp; privacy
+                      Settings
                     </Link>
                     <button
                       type="button"
                       role="menuitem"
+                      className="is-danger"
                       onClick={() =>
                         void logout().catch((e: Error) =>
                           setLogoutError(e.message),
@@ -416,21 +527,57 @@ export function Shell({ children }: { children: ReactNode }) {
                     >
                       Sign out
                     </button>
-                    {logoutError && <span role="alert">{logoutError}</span>}
                   </div>
                 )}
-              </div>
+              </>
             ) : (
-              <Link href="/login" className="button sign-in">
-                <LogIn size={16} /> Sign in
+              <Link href="/login" className="bui-ws-signin">
+                <LogIn size={16} />
+                {!collapsed && <span>Sign in</span>}
               </Link>
             )}
           </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="bui-main-col">
+        {/* Compact Mobile Header (hidden on desktop where BoardUI breadcrumbs sit inside main) */}
+        <header className="bui-mobile-bar">
+          <button
+            type="button"
+            className="bui-mob-menu-btn"
+            aria-label="Open navigation"
+            onClick={() => setNavOpen(true)}
+          >
+            <Menu size={20} />
+          </button>
+          <Link
+            href={previewUser ? "/?preview=logged-in" : "/"}
+            className="bui-mob-brand"
+            aria-label="BOSOQ home"
+          >
+            <BosoqLogo height={20} />
+          </Link>
+          <button
+            type="button"
+            className="bui-mob-search-btn"
+            aria-label="Search workspace"
+            onClick={() => dialog.current?.showModal()}
+          >
+            <Search size={18} />
+          </button>
         </header>
-        <main id="content" className={path === "/lab" ? "lab-main" : "main"}>
+
+        <main
+          id="content"
+          className={path === "/lab" ? "lab-main" : "bui-main-content"}
+        >
           {children}
         </main>
       </div>
+
+      {/* Keyboard Ctrl+K Search Dialog (preserved for E2E parity) */}
       <dialog
         ref={dialog}
         className="search-dialog"
@@ -445,6 +592,7 @@ export function Shell({ children }: { children: ReactNode }) {
             onChange={(e) => setSearch(e.target.value)}
           />
           <button
+            type="button"
             className="icon-button"
             aria-label="Close search"
             onClick={() => dialog.current?.close()}
@@ -452,8 +600,8 @@ export function Shell({ children }: { children: ReactNode }) {
             <X size={18} />
           </button>
         </div>
-        {navList.length ? (
-          navList.map((n) => (
+        {dialogNavList.length ? (
+          dialogNavList.map((n) => (
             <Link
               key={n.href + n.name}
               href={n.href}
